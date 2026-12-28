@@ -2314,3 +2314,10 @@ textarea.autogrow {
     padding: 0 16px 16px;
   }
 }
+
+/* Barra sin valor: el navegador la anima sola mientras dura el trabajo. */
+.busy-bar {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
