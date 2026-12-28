@@ -110,6 +110,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   midi: "archivo MIDI",
   musicxml: "archivo MusicXML",
   grabación: "una grabación tuya",
+  audio: "sacada del audio de la canción",
 };
 
 export const DIRECTION_LABELS: Record<string, string> = {

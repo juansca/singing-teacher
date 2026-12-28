@@ -3,7 +3,8 @@
 La reproducción de la canción (YouTube) y su melodía de referencia son cosas
 separadas: el enlace no da acceso al audio ni a las notas. La referencia la aporta
 el usuario desde una fuente con derechos adecuados: MIDI, MusicXML, notas escritas a
-mano o una grabación propia/autorizada ya analizada.
+mano, una grabación propia/autorizada ya analizada, o un archivo de audio de la canción
+del que se extrae la voz (ver ``extract.py``).
 """
 from __future__ import annotations
 
@@ -187,9 +188,9 @@ def parse_musicxml(data: bytes, offset_s: float = 0.0, transpose: int = 0, bpm: 
     return _finish([(s, e, m) for s, e, m in notes], offset_s, transpose)
 
 
-def from_notes(notes: list[tuple[float, float, float]]) -> list[MelodyNote]:
-    """Notas ya estructuradas (edición manual en la interfaz)."""
-    return _finish(notes)
+def from_notes(notes: list[tuple[float, float, float]], transpose: int = 0) -> list[MelodyNote]:
+    """Notas ya estructuradas (edición manual en la interfaz, o extraídas del audio de la canción)."""
+    return _finish(notes, transpose=transpose)
 
 
 def from_analysis(analysis: VocalAnalysis, playback_offset_s: float = 0.0, min_confidence: float = 0.5) -> list[MelodyNote]:

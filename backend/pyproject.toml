@@ -25,6 +25,8 @@ dependencies = [
 dev = ["pytest>=8.0", "httpx>=0.27"]
 # Voz local del profesor. piper-tts es GPL-3.0: tenerlo en cuenta si se redistribuye la aplicación.
 voice = ["piper-tts>=1.3", "faster-whisper>=1.1"]
+# Melodía de referencia desde el audio de la canción: separación de voz (Demucs, trae PyTorch) + pitch (SwiftF0).
+melody = ["demucs>=4.1", "swift-f0>=0.3", "soxr>=0.3"]
 
 [build-system]
 requires = ["setuptools>=68"]

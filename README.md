@@ -53,9 +53,10 @@ La API de Anthropic no ofrece voz, así que Claude razona y la voz es una capa a
 
 ## Cómo se usa
 
-1. **Elegí la canción**: título y enlace de YouTube. Se reproduce con el reproductor oficial; la app no descarga ni analiza el audio de YouTube.
+1. **Elegí la canción**: título y enlace de YouTube. Se reproduce con el reproductor oficial; la app no descarga ni analiza el audio de YouTube (sí puede analizar un archivo de audio que subas vos, ver el paso 3).
 2. **Marcá un fragmento**: reproducí hasta donde empieza la frase, "Marcar inicio"; hasta donde termina, "Marcar fin".
-3. **(Opcional pero recomendado) Cargá la melodía de referencia** del fragmento. Sin ella la app igual mide estabilidad, caídas al final de las notas, ataques y consistencia entre intentos, pero no puede decirte si las notas son las de la canción. Tres formas:
+3. **(Opcional pero recomendado) Cargá la melodía de referencia** del fragmento. Sin ella la app igual mide estabilidad, caídas al final de las notas, ataques y consistencia entre intentos, pero no puede decirte si las notas son las de la canción. Cuatro formas:
+   - **Subir el audio de la canción** (`.mp3`, `.wav`, `.flac`, `.ogg`) en «Subir un archivo»: la app separa la voz del acompañamiento y saca las notas del fragmento. Hay que instalarlo una vez con `make melody` y reiniciar el backend. El archivo tiene que ser la canción completa; si en el video la canción empieza más tarde que en el archivo (una introducción, por ejemplo), poné esa diferencia en «Desfase con el video». Es una aproximación para practicar: escuchala con «Escuchar referencia» antes de usarla, y si hay coros fuertes puede irse a las armonías. El audio no se guarda.
    - Escribirla: `La3:1 Si3:0.5 r:0.5 Do#4:2` (o en cifrado, `A3:1 B3:0.5 r:0.5 C#4:2`) → nota:duración, `r` es silencio. Do4 es el Do central. Con BPM las duraciones son tiempos (negras); sin BPM, segundos. El "desfase" es cuántos segundos después del inicio del fragmento empieza la primera nota.
    - Subir un `.mid` o `.musicxml` (sin comprimir).
    - Grabar la melodía (cantada o tocada por vos o por tu profesor) y elegir "Usar esta toma como referencia".
@@ -99,6 +100,7 @@ data/            tus grabaciones y tu historial (no se versiona)
 |---|---|
 | `make dev` | backend + frontend |
 | `make voice` | instala la voz local (Piper + Whisper) |
+| `make melody` | instala la extracción de melodía desde el audio de una canción (Demucs + SwiftF0; trae PyTorch y baja ~80 MB de pesos la primera vez) |
 | `make test` | tests automáticos |
 | `make eval` | escenarios del profesor en modo básico, mostrando cada respuesta |
 | `make eval-llm` | los mismos escenarios con el LLM real (necesita credenciales; consume créditos) |
@@ -131,6 +133,7 @@ Todo queda en tu máquina, en `data/`: la base SQLite, los WAV y los análisis. 
 
 - El motor acústico está validado con **señales sintéticas** de parámetros conocidos, no todavía con un conjunto de voces reales anotadas. Los umbrales (por ejemplo, 25 cents para marcar una nota) son provisorios.
 - La afinación respecto de la canción depende de que la **referencia que cargues sea correcta** y esté bien ubicada en el tiempo.
+- La melodía sacada del audio de una canción se probó con una voz sintética sobre un acompañamiento generado, no con canciones reales. El separador devuelve todas las voces juntas, así que con coros o dobles fuertes puede seguir a las armonías; las notas se redondean al semitono.
 - El ritmo se mide nota por nota respecto del resto de la toma; no se puede saber si *toda* la toma está adelantada o atrasada, porque eso se confunde con la latencia del sistema. Si entrás más de un segundo tarde, o cantás algo que no se parece a la referencia, la app lo avisa y no corrige contra ella. Con auriculares Bluetooth conviene cable.
 - Rango medido: de Do2 a Fa#6. Las notas de menos de ~0,15 s no se miden con confianza.
 - Dos notas seguidas de la misma altura sin pausa se miden como una sola cuando no hay referencia.

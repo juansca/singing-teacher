@@ -24,6 +24,8 @@ interface Props {
   onPlayingChange?: (playing: boolean) => void;
 }
 
+const isSong = (file: File | null): boolean => /\.(mp3|wav|flac|ogg)$/i.test(file?.name ?? "");
+
 const num = (text: string, fallback: number): number => {
   const v = Number(text.replace(",", "."));
   return text.trim() !== "" && Number.isFinite(v) ? v : fallback;
@@ -121,7 +123,7 @@ export default function ReferencePanel({ fragment, reloadToken, disabled, onChan
 
   const saveFile = () => {
     if (!file) {
-      setError("Elegí un archivo .mid o .musicxml.");
+      setError("Elegí un archivo .mid, .musicxml o el audio de la canción.");
       return;
     }
     void run(async () => {
@@ -169,7 +171,7 @@ export default function ReferencePanel({ fragment, reloadToken, disabled, onChan
       <div className="panel-body stack">
         <p className="small muted">
           Sin referencia la app igual mide estabilidad, deriva y consistencia entre tomas, pero no puede comprobar si las notas son las de la composición. El enlace de YouTube solo
-          sirve para escuchar: la melodía la aportás vos.
+          sirve para escuchar: la melodía la aportás vos, escrita, en un archivo, o subiendo el audio de la canción para que la app la saque de la voz.
         </p>
 
         {loading && <p className="small faint">Cargando la referencia…</p>}
@@ -256,14 +258,23 @@ export default function ReferencePanel({ fragment, reloadToken, disabled, onChan
           >
             <h3>Subir un archivo</h3>
             <label className="field">
-              <span className="sr-only">Archivo MIDI o MusicXML</span>
-              <input ref={fileInput} type="file" accept=".mid,.midi,.musicxml,.xml" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              <span className="hint">MIDI (.mid) o MusicXML sin comprimir (.musicxml), con la melodía en una sola voz.</span>
+              <span className="sr-only">Archivo MIDI, MusicXML o audio de la canción</span>
+              <input ref={fileInput} type="file" accept=".mid,.midi,.musicxml,.xml,.mp3,.wav,.flac,.ogg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <span className="hint">
+                MIDI (.mid) o MusicXML sin comprimir (.musicxml), con la melodía en una sola voz. O el audio de la canción completa (.mp3, .wav, .flac, .ogg): la app separa la
+                voz y saca las notas de este fragmento. Es una aproximación: escuchala antes de usarla.
+              </span>
             </label>
             <div className="inline-fields">
               <label className="field">
-                <span>Empieza a (s)</span>
-                <input type="text" inputMode="decimal" value={fileOffset} onChange={(e) => setFileOffset(e.target.value)} />
+                <span>{isSong(file) ? "Desfase con el video (s)" : "Empieza a (s)"}</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={fileOffset}
+                  onChange={(e) => setFileOffset(e.target.value)}
+                  title={isSong(file) ? "Cuántos segundos más tarde suena la canción en el video que en el archivo (0 si coinciden)" : undefined}
+                />
               </label>
               <label className="field">
                 <span>Transporte</span>
@@ -272,7 +283,7 @@ export default function ReferencePanel({ fragment, reloadToken, disabled, onChan
             </div>
             <div>
               <button type="submit" className="btn small" disabled={busy || disabled}>
-                Subir archivo
+                {busy && isSong(file) ? "Sacando la melodía…" : "Subir archivo"}
               </button>
             </div>
             <p className="tiny faint">

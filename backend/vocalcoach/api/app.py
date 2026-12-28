@@ -5,8 +5,10 @@ import logging
 import math
 import re
 import shutil
+import tempfile
 import threading
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Iterator, Optional
 from urllib.parse import parse_qs, urlparse
 
@@ -25,6 +27,7 @@ from ..acoustics.pipeline import ENGINE, analyze
 from ..acoustics.schema import SCHEMA_VERSION
 from ..agent.teacher import Trigger, teacher_respond
 from ..config import Settings, get_settings
+from ..melody import extract as melody_extract
 from ..melody import reference as melody
 from ..pedagogy.library import get_library
 from ..progress.skill_model import compute_progress
@@ -39,6 +42,8 @@ log = logging.getLogger("vocalcoach.api")
 
 MAX_AUDIO_BYTES = 60 * 1024 * 1024
 MAX_AUDIO_SECONDS = 300
+# shortcut: m4a/aac necesitan ffmpeg, que la app no exige; sumarlos si se instala.
+SONG_SUFFIXES = (".mp3", ".wav", ".flac", ".ogg")
 
 
 def _warm_up() -> None:
@@ -302,20 +307,44 @@ def put_reference_text(fragment_id: int, body: s.ReferenceTextIn, db: Session = 
 
 @app.post("/api/fragments/{fragment_id}/reference/file", response_model=s.ReferenceOut)
 def put_reference_file(fragment_id: int, file: UploadFile = File(...), offset_s: float = Form(0.0), transpose: int = Form(0), db: Session = Depends(get_db)):
-    """Importa un archivo MIDI (.mid) o MusicXML sin comprimir (.musicxml/.xml)."""
+    """Importa un archivo MIDI (.mid), MusicXML sin comprimir (.musicxml/.xml) o el audio de la canción.
+
+    Con audio (mp3, wav, flac, ogg) se extrae la melodía cantada del tramo del fragmento. El archivo
+    tiene que ser la canción completa; ``offset_s`` es cuántos segundos más tarde suena en el video que
+    en el archivo (0 si coinciden).
+    """
     f = _get(db, m.Fragment, fragment_id, "el fragmento")
-    data = file.file.read(5 * 1024 * 1024)
     name = (file.filename or "").lower()
+    if name.endswith(SONG_SUFFIXES):
+        return _store_reference(db, f, "audio", _reference_from_song(f, file, Path(name).suffix, offset_s, transpose))
+    data = file.file.read(5 * 1024 * 1024)
     try:
         if name.endswith((".mid", ".midi")) or data[:4] == b"MThd":
             notes, source = melody.parse_midi(data, offset_s, transpose), "midi"
         elif name.endswith((".musicxml", ".xml")):
             notes, source = melody.parse_musicxml(data, offset_s, transpose), "musicxml"
         else:
-            raise melody.ReferenceError("Formato no soportado: usá .mid o .musicxml")
+            raise melody.ReferenceError("Formato no soportado: usá .mid, .musicxml o el audio de la canción (.mp3, .wav, .flac, .ogg)")
     except melody.ReferenceError as e:
         raise HTTPException(422, str(e)) from e
     return _store_reference(db, f, source, notes)
+
+
+def _reference_from_song(f: m.Fragment, file: UploadFile, suffix: str, offset_s: float, transpose: int) -> list[melody.MelodyNote]:
+    start = f.start_s - offset_s
+    if not (math.isfinite(start) and start >= 0):
+        raise HTTPException(422, "Con ese desfase el fragmento empezaría antes del inicio del archivo de audio.")
+    with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:  # el audio de la canción no se guarda
+        shutil.copyfileobj(file.file, tmp)
+        tmp.flush()
+        if tmp.tell() > MAX_AUDIO_BYTES:
+            raise HTTPException(413, "El archivo de audio es demasiado grande (máximo 60 MB).")
+        try:
+            return melody.from_notes(melody_extract.notes_from_song(tmp.name, start, f.end_s - offset_s), transpose)
+        except melody_extract.MelodyUnavailable as e:
+            raise HTTPException(503, str(e)) from e
+        except melody.ReferenceError as e:
+            raise HTTPException(422, str(e)) from e
 
 
 @app.post("/api/fragments/{fragment_id}/reference/from-attempt/{attempt_id}", response_model=s.ReferenceOut)

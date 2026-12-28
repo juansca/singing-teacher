@@ -1,4 +1,4 @@
-.PHONY: setup voice backend frontend dev test eval eval-llm docker
+.PHONY: setup voice melody backend frontend dev test eval eval-llm docker
 
 PY := backend/.venv/bin/python
 
@@ -7,6 +7,9 @@ setup: ## instala dependencias de backend y frontend
 
 voice: ## instala la voz local del profesor (Piper + Whisper, ~600 MB en data/models)
 	./scripts/setup_voice.sh
+
+melody: ## instala la extracción de melodía desde el audio de una canción (Demucs + SwiftF0, trae PyTorch)
+	uv pip install --python $(PY) -e 'backend[dev,melody]' || $(PY) -m pip install -e 'backend[dev,melody]'
 
 backend: ## API en http://localhost:8000 (docs en /docs)
 	cd backend && .venv/bin/uvicorn vocalcoach.api.app:app --reload --port 8000

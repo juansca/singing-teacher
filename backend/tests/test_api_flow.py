@@ -120,6 +120,36 @@ def test_referencia_desde_grabacion_y_a_capela(client):
     assert abs(b["analysis"]["notes"][1]["core_cents"] + 40) < 6
 
 
+def test_referencia_desde_el_audio_de_la_cancion(client, monkeypatch):
+    from vocalcoach.melody import extract
+
+    _, frag, _ = setup_song(client, with_reference=False)  # fragmento de 10 a 14 s
+    windows = []
+
+    def fake(path, start_s, end_s):
+        assert path.endswith(".mp3")
+        windows.append((start_s, end_s))
+        return [(0.2, 0.9, 57.0), (0.9, 1.5, 60.0)]
+
+    monkeypatch.setattr(extract, "notes_from_song", fake)
+    url = f"/api/fragments/{frag['id']}/reference/file"
+    song = {"file": ("Cancion.MP3", b"audio", "audio/mpeg")}
+    # el video tiene 2 s de introducción que el archivo no tiene: se analiza de 8 a 12 s del archivo
+    r = client.post(url, files=song, data={"offset_s": "2", "transpose": "-12"})
+    assert r.status_code == 200, r.text
+    assert windows == [(8.0, 12.0)]
+    assert r.json()["source"] == "audio" and [(n["name"], n["start_s"]) for n in r.json()["notes"]] == [("A2", 0.2), ("C3", 0.9)]
+    assert client.post(url, files=song, data={"offset_s": "11"}).status_code == 422  # el fragmento caería antes del inicio del archivo
+
+    def missing(*a):
+        raise extract.MelodyUnavailable("corré «make melody»")
+
+    monkeypatch.setattr(extract, "notes_from_song", missing)
+    r = client.post(url, files=song)
+    assert r.status_code == 503 and "make melody" in r.json()["detail"]
+    assert client.get(url.removesuffix("/file")).json()["source"] == "audio"  # un intento fallido no pisa la referencia
+
+
 def test_mensajes_del_alumno_en_modo_basico(client):
     _, _, sess = setup_song(client)
     t = client.post(f"/api/sessions/{sess['id']}/messages", json={"text": "Hoy quiero trabajar los finales de frase"}).json()
