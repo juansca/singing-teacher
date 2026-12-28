@@ -1,0 +1,17 @@
+# datos del usuario: grabaciones, análisis y base local
+/data/
+.env
+
+# python
+backend/.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+.DS_Store

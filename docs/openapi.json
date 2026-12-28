@@ -1,0 +1,3510 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "AI Vocal Coach",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/voice": {
+   "get": {
+    "tags": [
+     "voz"
+    ],
+    "summary": "Voice Status",
+    "description": "Qué hay disponible. Si ``tts.ready`` o ``stt.ready`` es falso, la interfaz usa la voz del navegador.",
+    "operationId": "voice_status_api_voice_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Voice Status Api Voice Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/voice/install": {
+   "post": {
+    "tags": [
+     "voz"
+    ],
+    "summary": "Voice Install",
+    "description": "Descarga en segundo plano la voz y el modelo de reconocimiento (~600 MB). Consultar el avance con GET /api/voice.",
+    "operationId": "voice_install_api_voice_install_post",
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Voice Install Api Voice Install Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/voice/sentences": {
+   "post": {
+    "tags": [
+     "voz"
+    ],
+    "summary": "Voice Sentences",
+    "description": "Parte un texto en oraciones listas para leer, para pedir el audio de a una y empezar a hablar enseguida.",
+    "operationId": "voice_sentences_api_voice_sentences_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SentencesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "type": "object",
+         "title": "Response Voice Sentences Api Voice Sentences Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/voice/speak": {
+   "post": {
+    "tags": [
+     "voz"
+    ],
+    "summary": "Voice Speak",
+    "description": "Lee un texto (idealmente una oración) y devuelve un WAV.",
+    "operationId": "voice_speak_api_voice_speak_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpeakIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "audio/wav": {}
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/voice/transcribe": {
+   "post": {
+    "tags": [
+     "voz"
+    ],
+    "summary": "Voice Transcribe",
+    "description": "Transcribe un mensaje hablado para el profesor. No usar para tomas de canto.",
+    "operationId": "voice_transcribe_api_voice_transcribe_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_voice_transcribe_api_voice_transcribe_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Voice Transcribe Api Voice Transcribe Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/profile": {
+   "get": {
+    "summary": "Get Profile",
+    "operationId": "get_profile_api_profile_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileIO"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Put Profile",
+    "operationId": "put_profile_api_profile_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileIO"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileIO"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/songs": {
+   "get": {
+    "summary": "List Songs",
+    "operationId": "list_songs_api_songs_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SongOut"
+         },
+         "type": "array",
+         "title": "Response List Songs Api Songs Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Song",
+    "operationId": "create_song_api_songs_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SongIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SongOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/songs/{song_id}": {
+   "get": {
+    "summary": "Get Song",
+    "operationId": "get_song_api_songs__song_id__get",
+    "parameters": [
+     {
+      "name": "song_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Song Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SongOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Song",
+    "operationId": "delete_song_api_songs__song_id__delete",
+    "parameters": [
+     {
+      "name": "song_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Song Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/songs/{song_id}/fragments": {
+   "post": {
+    "summary": "Create Fragment",
+    "operationId": "create_fragment_api_songs__song_id__fragments_post",
+    "parameters": [
+     {
+      "name": "song_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Song Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FragmentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FragmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/fragments/{fragment_id}": {
+   "put": {
+    "summary": "Update Fragment",
+    "operationId": "update_fragment_api_fragments__fragment_id__put",
+    "parameters": [
+     {
+      "name": "fragment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fragment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FragmentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FragmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Fragment",
+    "operationId": "delete_fragment_api_fragments__fragment_id__delete",
+    "parameters": [
+     {
+      "name": "fragment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fragment Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/fragments/{fragment_id}/reference": {
+   "get": {
+    "summary": "Get Reference",
+    "operationId": "get_reference_api_fragments__fragment_id__reference_get",
+    "parameters": [
+     {
+      "name": "fragment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fragment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReferenceOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Put Reference Notes",
+    "description": "Guarda notas ya estructuradas (edición manual en la interfaz).",
+    "operationId": "put_reference_notes_api_fragments__fragment_id__reference_put",
+    "parameters": [
+     {
+      "name": "fragment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fragment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReferenceNotesIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReferenceOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Reference",
+    "operationId": "delete_reference_api_fragments__fragment_id__reference_delete",
+    "parameters": [
+     {
+      "name": "fragment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fragment Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/fragments/{fragment_id}/reference/text": {
+   "post": {
+    "summary": "Put Reference Text",
+    "description": "Notas escritas a mano: ``A3:1 B3:0.5 r:0.5 C#4:2`` (tiempos si hay bpm, segundos si no).",
+    "operationId": "put_reference_text_api_fragments__fragment_id__reference_text_post",
+    "parameters": [
+     {
+      "name": "fragment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fragment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReferenceTextIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReferenceOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/fragments/{fragment_id}/reference/file": {
+   "post": {
+    "summary": "Put Reference File",
+    "description": "Importa un archivo MIDI (.mid) o MusicXML sin comprimir (.musicxml/.xml).",
+    "operationId": "put_reference_file_api_fragments__fragment_id__reference_file_post",
+    "parameters": [
+     {
+      "name": "fragment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fragment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_put_reference_file_api_fragments__fragment_id__reference_file_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReferenceOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/fragments/{fragment_id}/reference/from-attempt/{attempt_id}": {
+   "post": {
+    "summary": "Put Reference From Attempt",
+    "description": "Usa una grabación propia o autorizada (ya analizada) como melodía de referencia.",
+    "operationId": "put_reference_from_attempt_api_fragments__fragment_id__reference_from_attempt__attempt_id__post",
+    "parameters": [
+     {
+      "name": "fragment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fragment Id"
+      }
+     },
+     {
+      "name": "attempt_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Attempt Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReferenceOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions": {
+   "post": {
+    "summary": "Create Session",
+    "operationId": "create_session_api_sessions_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "List Sessions",
+    "operationId": "list_sessions_api_sessions_get",
+    "parameters": [
+     {
+      "name": "song_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 1,
+         "exclusiveMaximum": 4611686018427387904
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Song Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 30,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SessionOut"
+         },
+         "title": "Response List Sessions Api Sessions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions/{session_id}": {
+   "get": {
+    "summary": "Get Session",
+    "operationId": "get_session_api_sessions__session_id__get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Session",
+    "operationId": "delete_session_api_sessions__session_id__delete",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions/{session_id}/attempts": {
+   "post": {
+    "summary": "Create Attempt",
+    "operationId": "create_attempt_api_sessions__session_id__attempts_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_create_attempt_api_sessions__session_id__attempts_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttemptDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/attempts/{attempt_id}": {
+   "get": {
+    "summary": "Get Attempt",
+    "operationId": "get_attempt_api_attempts__attempt_id__get",
+    "parameters": [
+     {
+      "name": "attempt_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Attempt Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttemptDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Attempt",
+    "operationId": "delete_attempt_api_attempts__attempt_id__delete",
+    "parameters": [
+     {
+      "name": "attempt_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Attempt Id"
+      }
+     },
+     {
+      "name": "audio_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Borra solo la grabación y conserva las métricas",
+       "default": false,
+       "title": "Audio Only"
+      },
+      "description": "Borra solo la grabación y conserva las métricas"
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/attempts/{attempt_id}/audio": {
+   "get": {
+    "summary": "Get Attempt Audio",
+    "operationId": "get_attempt_audio_api_attempts__attempt_id__audio_get",
+    "parameters": [
+     {
+      "name": "attempt_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Attempt Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/compare": {
+   "get": {
+    "summary": "Compare",
+    "operationId": "compare_api_compare_get",
+    "parameters": [
+     {
+      "name": "before",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Before"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "After"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttemptComparison"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions/{session_id}/messages": {
+   "post": {
+    "summary": "Post Message",
+    "description": "Un turno del profesor: responde a un mensaje del alumno o da feedback sobre un intento.",
+    "operationId": "post_message_api_sessions__session_id__messages_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TeacherTurn"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/progress": {
+   "get": {
+    "summary": "Progress",
+    "operationId": "progress_api_progress_get",
+    "parameters": [
+     {
+      "name": "song_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 1,
+         "exclusiveMaximum": 4611686018427387904
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Song Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/data": {
+   "delete": {
+    "summary": "Delete All Data",
+    "description": "Borra todo: grabaciones, análisis, sesiones, canciones y perfil.",
+    "operationId": "delete_all_data_api_data_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AttemptComparison": {
+    "properties": {
+     "before_id": {
+      "type": "string",
+      "title": "Before Id"
+     },
+     "after_id": {
+      "type": "string",
+      "title": "After Id"
+     },
+     "comparable": {
+      "type": "boolean",
+      "title": "Comparable"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     },
+     "summary": {
+      "items": {
+       "$ref": "#/components/schemas/MetricChange"
+      },
+      "type": "array",
+      "title": "Summary"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/NoteChange"
+      },
+      "type": "array",
+      "title": "Notes"
+     },
+     "events_resolved": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Events Resolved"
+     },
+     "events_persisting": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Events Persisting"
+     },
+     "events_new": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Events New"
+     },
+     "unmatched_before": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Unmatched Before"
+     },
+     "unmatched_after": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Unmatched After"
+     }
+    },
+    "type": "object",
+    "required": [
+     "before_id",
+     "after_id",
+     "comparable"
+    ],
+    "title": "AttemptComparison"
+   },
+   "AttemptDetail": {
+    "properties": {
+     "attempt": {
+      "$ref": "#/components/schemas/AttemptOut"
+     },
+     "analysis": {
+      "$ref": "#/components/schemas/VocalAnalysis"
+     }
+    },
+    "type": "object",
+    "required": [
+     "attempt",
+     "analysis"
+    ],
+    "title": "AttemptDetail"
+   },
+   "AttemptOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "session_id": {
+      "type": "integer",
+      "title": "Session Id"
+     },
+     "fragment_id": {
+      "type": "integer",
+      "title": "Fragment Id"
+     },
+     "fragment_label": {
+      "type": "string",
+      "title": "Fragment Label"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "playback_offset_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Playback Offset S"
+     },
+     "has_audio": {
+      "type": "boolean",
+      "title": "Has Audio"
+     },
+     "has_reference": {
+      "type": "boolean",
+      "title": "Has Reference"
+     },
+     "quality": {
+      "type": "string",
+      "title": "Quality"
+     },
+     "summary": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Summary"
+     },
+     "event_counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Event Counts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "session_id",
+     "fragment_id",
+     "fragment_label",
+     "created_at",
+     "playback_offset_s",
+     "has_audio",
+     "has_reference",
+     "quality",
+     "summary",
+     "event_counts"
+    ],
+    "title": "AttemptOut"
+   },
+   "Body_create_attempt_api_sessions__session_id__attempts_post": {
+    "properties": {
+     "audio": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "Audio",
+      "description": "Grabación en WAV (PCM), tal como la genera la interfaz"
+     },
+     "fragment_id": {
+      "type": "integer",
+      "title": "Fragment Id"
+     },
+     "playback_offset_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Playback Offset S",
+      "description": "Tiempo del fragmento en t=0 de la grabación; omitir si se cantó sin reproducción"
+     }
+    },
+    "type": "object",
+    "required": [
+     "audio",
+     "fragment_id"
+    ],
+    "title": "Body_create_attempt_api_sessions__session_id__attempts_post"
+   },
+   "Body_put_reference_file_api_fragments__fragment_id__reference_file_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     },
+     "offset_s": {
+      "type": "number",
+      "title": "Offset S",
+      "default": 0.0
+     },
+     "transpose": {
+      "type": "integer",
+      "title": "Transpose",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_put_reference_file_api_fragments__fragment_id__reference_file_post"
+   },
+   "Body_voice_transcribe_api_voice_transcribe_post": {
+    "properties": {
+     "audio": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "Audio",
+      "description": "Mensaje hablado en WAV"
+     },
+     "hint": {
+      "type": "string",
+      "title": "Hint",
+      "description": "Contexto opcional, p. ej. el título de la canción",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "audio"
+    ],
+    "title": "Body_voice_transcribe_api_voice_transcribe_post"
+   },
+   "Contour": {
+    "properties": {
+     "fps": {
+      "type": "number",
+      "title": "Fps"
+     },
+     "t": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "T"
+     },
+     "midi": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Midi"
+     },
+     "rms_db": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Rms Db"
+     },
+     "voiced_prob": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Voiced Prob"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fps",
+     "t",
+     "midi",
+     "rms_db",
+     "voiced_prob"
+    ],
+    "title": "Contour",
+    "description": "Serie temporal para la interfaz. No se envía al LLM."
+   },
+   "Event": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "pitch_deviation",
+       "wrong_note",
+       "end_drift",
+       "onset_glide",
+       "instability",
+       "vibrato",
+       "energy_decay",
+       "timing_deviation",
+       "note_missing",
+       "low_confidence",
+       "phrase_tendency",
+       "progressive_drift"
+      ],
+      "title": "Type"
+     },
+     "note_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Id"
+     },
+     "phrase_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phrase Id"
+     },
+     "start_s": {
+      "type": "number",
+      "title": "Start S"
+     },
+     "end_s": {
+      "type": "number",
+      "title": "End S"
+     },
+     "direction": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "flat",
+         "sharp",
+         "falling",
+         "rising",
+         "early",
+         "late",
+         "from_below",
+         "from_above"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
+     },
+     "severity": {
+      "type": "number",
+      "title": "Severity",
+      "description": "0..1 según magnitud medida (no importancia pedagógica)"
+     },
+     "confidence": {
+      "type": "number",
+      "title": "Confidence"
+     },
+     "possibly_expressive": {
+      "type": "boolean",
+      "title": "Possibly Expressive",
+      "description": "True si el patrón suele ser un recurso expresivo legítimo (vibrato, portamento)",
+      "default": false
+     },
+     "evidence": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Evidence"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Descripción factual, sin causas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "start_s",
+     "end_s",
+     "severity",
+     "confidence",
+     "description"
+    ],
+    "title": "Event",
+    "description": "Hecho acústico localizable. Es una característica derivada, no un diagnóstico."
+   },
+   "FragmentIn": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label"
+     },
+     "start_s": {
+      "type": "number",
+      "maximum": 86400.0,
+      "minimum": 0.0,
+      "title": "Start S"
+     },
+     "end_s": {
+      "type": "number",
+      "maximum": 86400.0,
+      "minimum": 0.0,
+      "title": "End S"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "start_s",
+     "end_s"
+    ],
+    "title": "FragmentIn"
+   },
+   "FragmentOut": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "start_s": {
+      "type": "number",
+      "title": "Start S"
+     },
+     "end_s": {
+      "type": "number",
+      "title": "End S"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "song_id": {
+      "type": "integer",
+      "title": "Song Id"
+     },
+     "has_reference": {
+      "type": "boolean",
+      "title": "Has Reference"
+     },
+     "reference_source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference Source"
+     },
+     "attempts_count": {
+      "type": "integer",
+      "title": "Attempts Count",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "start_s",
+     "end_s",
+     "id",
+     "song_id",
+     "has_reference"
+    ],
+    "title": "FragmentOut"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Health": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "teacher_mode": {
+      "type": "string",
+      "title": "Teacher Mode"
+     },
+     "llm_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Llm Model"
+     },
+     "engine": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Engine"
+     },
+     "analysis_schema_version": {
+      "type": "string",
+      "title": "Analysis Schema Version"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "teacher_mode",
+     "llm_model",
+     "engine",
+     "analysis_schema_version",
+     "skills"
+    ],
+    "title": "Health"
+   },
+   "InterventionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "session_id": {
+      "type": "integer",
+      "title": "Session Id"
+     },
+     "fragment_id": {
+      "type": "integer",
+      "title": "Fragment Id"
+     },
+     "source_attempt_id": {
+      "type": "integer",
+      "title": "Source Attempt Id"
+     },
+     "skill_id": {
+      "type": "string",
+      "title": "Skill Id"
+     },
+     "catalog_id": {
+      "type": "string",
+      "title": "Catalog Id"
+     },
+     "event_type": {
+      "type": "string",
+      "title": "Event Type"
+     },
+     "where": {
+      "type": "string",
+      "title": "Where"
+     },
+     "instruction": {
+      "type": "string",
+      "title": "Instruction"
+     },
+     "target": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Target"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "verdict": {
+      "type": "string",
+      "title": "Verdict"
+     },
+     "result": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Result"
+     },
+     "evaluated_attempt_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evaluated Attempt Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "session_id",
+     "fragment_id",
+     "source_attempt_id",
+     "skill_id",
+     "catalog_id",
+     "event_type",
+     "where",
+     "instruction",
+     "target",
+     "status",
+     "verdict",
+     "result",
+     "evaluated_attempt_id",
+     "created_at"
+    ],
+    "title": "InterventionOut"
+   },
+   "MessageIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 4000,
+      "title": "Text",
+      "default": ""
+     },
+     "attempt_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attempt Id"
+     },
+     "force": {
+      "type": "boolean",
+      "title": "Force",
+      "description": "Pedir una devolución nueva aunque el intento ya tenga una",
+      "default": false
+     },
+     "spoken": {
+      "type": "boolean",
+      "title": "Spoken",
+      "description": "El alumno está conversando por voz: la respuesta se va a escuchar, así que debe ser breve",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "MessageIn",
+    "description": "Mensaje del alumno (``text``) o pedido de feedback sobre un intento (``attempt_id``)."
+   },
+   "MessageOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "session_id": {
+      "type": "integer",
+      "title": "Session Id"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "attempt_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attempt Id"
+     },
+     "payload": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Payload"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "session_id",
+     "role",
+     "content",
+     "attempt_id",
+     "payload",
+     "created_at"
+    ],
+    "title": "MessageOut"
+   },
+   "MetricChange": {
+    "properties": {
+     "metric": {
+      "type": "string",
+      "title": "Metric"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "where": {
+      "type": "string",
+      "title": "Where",
+      "description": "'global', 'frase N' o la nota (p. ej. 'E4 (n4)')"
+     },
+     "before": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Before"
+     },
+     "after": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "After"
+     },
+     "change": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change"
+     },
+     "threshold": {
+      "type": "number",
+      "title": "Threshold",
+      "description": "Cambio mínimo considerado real (ruido de medición)"
+     },
+     "verdict": {
+      "type": "string",
+      "enum": [
+       "mejoró",
+       "sin_cambio",
+       "empeoró",
+       "no_medible"
+      ],
+      "title": "Verdict"
+     }
+    },
+    "type": "object",
+    "required": [
+     "metric",
+     "unit",
+     "where",
+     "before",
+     "after",
+     "change",
+     "threshold",
+     "verdict"
+    ],
+    "title": "MetricChange"
+   },
+   "NoteAnalysis": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "index": {
+      "type": "integer",
+      "title": "Index"
+     },
+     "phrase_id": {
+      "type": "string",
+      "title": "Phrase Id"
+     },
+     "start_s": {
+      "type": "number",
+      "title": "Start S"
+     },
+     "end_s": {
+      "type": "number",
+      "title": "End S"
+     },
+     "duration_s": {
+      "type": "number",
+      "title": "Duration S"
+     },
+     "ref_index": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ref Index",
+      "description": "Índice de la nota en la melodía de referencia, si existe"
+     },
+     "target_midi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Midi"
+     },
+     "target_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Name"
+     },
+     "pitch_hz": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Hz"
+     },
+     "pitch_midi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Midi"
+     },
+     "pitch_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Name"
+     },
+     "deviation_basis": {
+      "type": "string",
+      "enum": [
+       "reference",
+       "nearest_semitone"
+      ],
+      "title": "Deviation Basis"
+     },
+     "core_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Core Cents",
+      "description": "Desviación mediana del tramo central respecto del objetivo"
+     },
+     "onset_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onset Cents",
+      "description": "Desviación mediana del ataque"
+     },
+     "end_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End Cents",
+      "description": "Desviación mediana del tramo final"
+     },
+     "tail_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tail Cents",
+      "description": "Desviación de los últimos ~60 ms (para detectar una caída rápida justo antes del corte)"
+     },
+     "drift_cents_per_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drift Cents Per S",
+      "description": "Pendiente lineal de la afinación tras el ataque"
+     },
+     "drift_total_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drift Total Cents",
+      "description": "end_cents - core_cents"
+     },
+     "stability_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stability Cents",
+      "description": "Desvío estándar de la variación lenta no periódica (sin vibrato ni tendencia)"
+     },
+     "fast_variation_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fast Variation Cents",
+      "description": "Desvío estándar de la variación rápida (incluye vibrato si lo hay)"
+     },
+     "settle_time_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Settle Time S",
+      "description": "Tiempo hasta quedar a ±25 cents del valor central"
+     },
+     "vibrato": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Vibrato"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "energy": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteEnergy"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "brightness": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteBrightness"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "timing": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteTiming"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "voiced_coverage": {
+      "type": "number",
+      "title": "Voiced Coverage",
+      "description": "Fracción de la nota con voz detectada"
+     },
+     "confidence": {
+      "type": "number",
+      "title": "Confidence",
+      "description": "0..1; combina sonoridad, cobertura, duración y calidad de señal"
+     },
+     "flags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Flags"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "index",
+     "phrase_id",
+     "start_s",
+     "end_s",
+     "duration_s",
+     "deviation_basis",
+     "voiced_coverage",
+     "confidence"
+    ],
+    "title": "NoteAnalysis"
+   },
+   "NoteBrightness": {
+    "properties": {
+     "centroid_hz": {
+      "type": "number",
+      "title": "Centroid Hz"
+     },
+     "centroid_slope_hz_per_s": {
+      "type": "number",
+      "title": "Centroid Slope Hz Per S"
+     },
+     "hf_ratio": {
+      "type": "number",
+      "title": "Hf Ratio",
+      "description": "Fracción de energía por encima de 2 kHz"
+     }
+    },
+    "type": "object",
+    "required": [
+     "centroid_hz",
+     "centroid_slope_hz_per_s",
+     "hf_ratio"
+    ],
+    "title": "NoteBrightness",
+    "description": "Indicadores espectrales. Describen distribución de energía, NO calidad vocal."
+   },
+   "NoteChange": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "before_id": {
+      "type": "string",
+      "title": "Before Id"
+     },
+     "after_id": {
+      "type": "string",
+      "title": "After Id"
+     },
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/MetricChange"
+      },
+      "type": "array",
+      "title": "Changes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "before_id",
+     "after_id",
+     "changes"
+    ],
+    "title": "NoteChange"
+   },
+   "NoteEnergy": {
+    "properties": {
+     "mean_db": {
+      "type": "number",
+      "title": "Mean Db",
+      "description": "Nivel medio relativo al nivel alto de la toma (0 dB ≈ lo más fuerte)"
+     },
+     "slope_db_per_s": {
+      "type": "number",
+      "title": "Slope Db Per S"
+     },
+     "end_drop_db": {
+      "type": "number",
+      "title": "End Drop Db",
+      "description": "Nivel del tramo final menos nivel del tramo central"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mean_db",
+     "slope_db_per_s",
+     "end_drop_db"
+    ],
+    "title": "NoteEnergy"
+   },
+   "NoteTiming": {
+    "properties": {
+     "onset_dev_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onset Dev S",
+      "description": "Inicio cantado menos inicio de referencia (+ = tarde), tras descontar la latencia global estimada"
+     },
+     "duration_ratio": {
+      "type": "number",
+      "title": "Duration Ratio",
+      "description": "Duración con voz / duración de referencia"
+     }
+    },
+    "type": "object",
+    "required": [
+     "duration_ratio"
+    ],
+    "title": "NoteTiming"
+   },
+   "PhraseAnalysis": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "index": {
+      "type": "integer",
+      "title": "Index"
+     },
+     "start_s": {
+      "type": "number",
+      "title": "Start S"
+     },
+     "end_s": {
+      "type": "number",
+      "title": "End S"
+     },
+     "note_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Note Ids"
+     },
+     "mean_signed_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mean Signed Cents"
+     },
+     "mean_abs_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mean Abs Cents"
+     },
+     "energy_start_db": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Energy Start Db"
+     },
+     "energy_peak_db": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Energy Peak Db"
+     },
+     "energy_end_db": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Energy End Db"
+     },
+     "final_note_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final Note Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "index",
+     "start_s",
+     "end_s",
+     "note_ids"
+    ],
+    "title": "PhraseAnalysis"
+   },
+   "ProfileIO": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "default": ""
+     },
+     "goals": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Goals"
+     },
+     "teacher_indications": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Teacher Indications"
+     },
+     "preferences": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Preferences"
+     }
+    },
+    "type": "object",
+    "title": "ProfileIO"
+   },
+   "RefNoteIO": {
+    "properties": {
+     "start_s": {
+      "type": "number",
+      "title": "Start S"
+     },
+     "end_s": {
+      "type": "number",
+      "title": "End S"
+     },
+     "midi": {
+      "type": "number",
+      "title": "Midi"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start_s",
+     "end_s",
+     "midi"
+    ],
+    "title": "RefNoteIO"
+   },
+   "ReferenceBar": {
+    "properties": {
+     "start_s": {
+      "type": "number",
+      "title": "Start S"
+     },
+     "end_s": {
+      "type": "number",
+      "title": "End S"
+     },
+     "midi": {
+      "type": "number",
+      "title": "Midi"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start_s",
+     "end_s",
+     "midi",
+     "name"
+    ],
+    "title": "ReferenceBar",
+    "description": "Nota de la referencia ya ubicada en el tiempo de la toma y transportada. Solo para dibujar."
+   },
+   "ReferenceInfo": {
+    "properties": {
+     "available": {
+      "type": "boolean",
+      "title": "Available"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "n_notes": {
+      "type": "integer",
+      "title": "N Notes",
+      "default": 0
+     },
+     "notes_matched": {
+      "type": "integer",
+      "title": "Notes Matched",
+      "default": 0
+     },
+     "transposition_semitones": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transposition Semitones",
+      "description": "Transporte detectado entre lo cantado y la referencia (p. ej. -12 = una octava abajo)"
+     },
+     "time_offset_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Time Offset S",
+      "description": "Latencia global estimada entre reproducción y grabación"
+     },
+     "fit": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "buena",
+         "dudosa"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fit",
+      "description": "Qué tan bien encajó la toma con la referencia. 'dudosa': las desviaciones contra la referencia no son confiables"
+     },
+     "fit_error_semitones": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fit Error Semitones",
+      "description": "Error medio de los frames respecto de su nota de referencia, tras latencia y transporte"
+     },
+     "notes_outside_take": {
+      "type": "integer",
+      "title": "Notes Outside Take",
+      "description": "Notas de la referencia que quedaron fuera de lo grabado (no cuentan como faltantes)",
+      "default": 0
+     },
+     "signature": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Signature",
+      "description": "Huella de la melodía de referencia usada; dos tomas solo se emparejan por nota de referencia si coincide"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "available"
+    ],
+    "title": "ReferenceInfo"
+   },
+   "ReferenceNotesIn": {
+    "properties": {
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/RefNoteIO"
+      },
+      "type": "array",
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "notes"
+    ],
+    "title": "ReferenceNotesIn"
+   },
+   "ReferenceOut": {
+    "properties": {
+     "fragment_id": {
+      "type": "integer",
+      "title": "Fragment Id"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/RefNoteIO"
+      },
+      "type": "array",
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fragment_id",
+     "source",
+     "notes"
+    ],
+    "title": "ReferenceOut"
+   },
+   "ReferenceTextIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "bpm": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 400.0,
+        "exclusiveMinimum": 20.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bpm"
+     },
+     "offset_s": {
+      "type": "number",
+      "title": "Offset S",
+      "default": 0.0
+     },
+     "transpose": {
+      "type": "integer",
+      "title": "Transpose",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "ReferenceTextIn"
+   },
+   "SentencesIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "SentencesIn"
+   },
+   "SessionDetail": {
+    "properties": {
+     "session": {
+      "$ref": "#/components/schemas/SessionOut"
+     },
+     "song": {
+      "$ref": "#/components/schemas/SongOut"
+     },
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/MessageOut"
+      },
+      "type": "array",
+      "title": "Messages"
+     },
+     "attempts": {
+      "items": {
+       "$ref": "#/components/schemas/AttemptOut"
+      },
+      "type": "array",
+      "title": "Attempts"
+     },
+     "interventions": {
+      "items": {
+       "$ref": "#/components/schemas/InterventionOut"
+      },
+      "type": "array",
+      "title": "Interventions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "session",
+     "song",
+     "messages",
+     "attempts",
+     "interventions"
+    ],
+    "title": "SessionDetail"
+   },
+   "SessionIn": {
+    "properties": {
+     "song_id": {
+      "type": "integer",
+      "title": "Song Id"
+     },
+     "goal": {
+      "type": "string",
+      "title": "Goal",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "song_id"
+    ],
+    "title": "SessionIn"
+   },
+   "SessionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "song_id": {
+      "type": "integer",
+      "title": "Song Id"
+     },
+     "song_title": {
+      "type": "string",
+      "title": "Song Title"
+     },
+     "goal": {
+      "type": "string",
+      "title": "Goal"
+     },
+     "notes": {
+      "type": "string",
+      "title": "Notes"
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "attempts_count": {
+      "type": "integer",
+      "title": "Attempts Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "song_id",
+     "song_title",
+     "goal",
+     "notes",
+     "started_at",
+     "attempts_count"
+    ],
+    "title": "SessionOut"
+   },
+   "SignalQuality": {
+    "properties": {
+     "snr_db": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Snr Db",
+      "description": "Relación voz/ruido de fondo estimada; None si no hubo silencios para medirla"
+     },
+     "clipping_fraction": {
+      "type": "number",
+      "title": "Clipping Fraction",
+      "description": "Fracción de muestras saturadas"
+     },
+     "voiced_fraction": {
+      "type": "number",
+      "title": "Voiced Fraction",
+      "description": "Fracción de frames con voz detectada"
+     },
+     "mean_voicing_prob": {
+      "type": "number",
+      "title": "Mean Voicing Prob",
+      "description": "Probabilidad media de sonoridad (pYIN) en frames con voz"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "alta",
+       "media",
+       "baja"
+      ],
+      "title": "Level"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Warnings"
+     }
+    },
+    "type": "object",
+    "required": [
+     "clipping_fraction",
+     "voiced_fraction",
+     "mean_voicing_prob",
+     "level"
+    ],
+    "title": "SignalQuality",
+    "description": "Calidad de la grabación. Condiciona la confianza de todo lo demás."
+   },
+   "SongIn": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title"
+     },
+     "youtube_url": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Youtube Url",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "SongIn"
+   },
+   "SongOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "youtube_url": {
+      "type": "string",
+      "title": "Youtube Url"
+     },
+     "video_id": {
+      "type": "string",
+      "title": "Video Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "fragments": {
+      "items": {
+       "$ref": "#/components/schemas/FragmentOut"
+      },
+      "type": "array",
+      "title": "Fragments"
+     },
+     "sessions_count": {
+      "type": "integer",
+      "title": "Sessions Count"
+     },
+     "last_practiced": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Practiced"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "youtube_url",
+     "video_id",
+     "created_at",
+     "fragments",
+     "sessions_count"
+    ],
+    "title": "SongOut"
+   },
+   "SpeakIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 4800,
+      "minLength": 1,
+      "title": "Text"
+     },
+     "voice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice"
+     },
+     "speed": {
+      "type": "number",
+      "maximum": 1.6,
+      "minimum": 0.6,
+      "title": "Speed",
+      "default": 1.0
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "SpeakIn"
+   },
+   "Summary": {
+    "properties": {
+     "duration_s": {
+      "type": "number",
+      "title": "Duration S"
+     },
+     "n_notes": {
+      "type": "integer",
+      "title": "N Notes"
+     },
+     "n_phrases": {
+      "type": "integer",
+      "title": "N Phrases"
+     },
+     "pitch_range": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Range"
+     },
+     "mean_signed_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mean Signed Cents"
+     },
+     "mean_abs_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mean Abs Cents"
+     },
+     "median_abs_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Median Abs Cents"
+     },
+     "p90_abs_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P90 Abs Cents"
+     },
+     "pct_within_25_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pct Within 25 Cents"
+     },
+     "pct_within_50_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pct Within 50 Cents"
+     },
+     "onset_mean_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onset Mean Cents",
+      "description": "Tendencia de los ataques respecto del centro de cada nota"
+     },
+     "ending_mean_drift_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ending Mean Drift Cents",
+      "description": "Deriva media al final de las notas largas"
+     },
+     "sustained_notes": {
+      "type": "integer",
+      "title": "Sustained Notes",
+      "description": "Notas de 0,6 s o más",
+      "default": 0
+     },
+     "sustained_stability_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sustained Stability Cents"
+     },
+     "onset_timing_std_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onset Timing Std S"
+     },
+     "tuning_offset_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tuning Offset Cents",
+      "description": "Solo sin referencia: corrimiento global respecto de la escala temperada"
+     },
+     "reliable_notes": {
+      "type": "integer",
+      "title": "Reliable Notes",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "duration_s",
+     "n_notes",
+     "n_phrases"
+    ],
+    "title": "Summary"
+   },
+   "TeacherTurn": {
+    "properties": {
+     "user_message": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MessageOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "message": {
+      "$ref": "#/components/schemas/MessageOut"
+     },
+     "interventions": {
+      "items": {
+       "$ref": "#/components/schemas/InterventionOut"
+      },
+      "type": "array",
+      "title": "Interventions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "message",
+     "interventions"
+    ],
+    "title": "TeacherTurn"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "Vibrato": {
+    "properties": {
+     "present": {
+      "type": "boolean",
+      "title": "Present"
+     },
+     "rate_hz": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Hz"
+     },
+     "extent_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Extent Cents",
+      "description": "Semi-amplitud (±) de la oscilación"
+     },
+     "regularity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Regularity",
+      "description": "0..1, fracción de la variación explicada por una oscilación periódica"
+     }
+    },
+    "type": "object",
+    "required": [
+     "present"
+    ],
+    "title": "Vibrato"
+   },
+   "VocalAnalysis": {
+    "properties": {
+     "schema_version": {
+      "type": "string",
+      "title": "Schema Version",
+      "default": "1.0"
+     },
+     "analysis_id": {
+      "type": "string",
+      "title": "Analysis Id"
+     },
+     "engine": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Engine"
+     },
+     "quality": {
+      "$ref": "#/components/schemas/SignalQuality"
+     },
+     "reference": {
+      "$ref": "#/components/schemas/ReferenceInfo"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/Summary"
+     },
+     "phrases": {
+      "items": {
+       "$ref": "#/components/schemas/PhraseAnalysis"
+      },
+      "type": "array",
+      "title": "Phrases"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/NoteAnalysis"
+      },
+      "type": "array",
+      "title": "Notes"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/Event"
+      },
+      "type": "array",
+      "title": "Events"
+     },
+     "contour": {
+      "$ref": "#/components/schemas/Contour"
+     },
+     "reference_track": {
+      "items": {
+       "$ref": "#/components/schemas/ReferenceBar"
+      },
+      "type": "array",
+      "title": "Reference Track",
+      "description": "Referencia en tiempo de la toma, para la interfaz"
+     }
+    },
+    "type": "object",
+    "required": [
+     "analysis_id",
+     "engine",
+     "quality",
+     "reference",
+     "summary",
+     "phrases",
+     "notes",
+     "events",
+     "contour"
+    ],
+    "title": "VocalAnalysis"
+   }
+  }
+ }
+}

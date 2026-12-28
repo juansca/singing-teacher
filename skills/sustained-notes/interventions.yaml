@@ -1,0 +1,73 @@
+- id: sostener-mas-suave
+  title: Sostener más suave
+  addresses: [end_drift]
+  when: {direction: falling}
+  difficulty: 1
+  instruction: >-
+    Cantá de nuevo la frase y sostené {where} un poco más suave, sin intentar subir el volumen.
+    Buscá que el sonido sea el mismo desde que empieza hasta el último instante.
+  rationale: Bajar el esfuerzo y poner la atención en la continuidad del sonido (foco externo).
+  principle_refs: [wulf2013]
+  target: {metric: drift_total_cents, scope: note, goal: toward_zero}
+  follow_ups: {improved: [sostener-mas-suave], unchanged: [final-con-direccion], worsened: [nota-corta-y-alargar]}
+
+- id: final-con-direccion
+  title: Que el final tenga dirección
+  addresses: [end_drift]
+  when: {direction: falling}
+  difficulty: 1
+  instruction: >-
+    Esta vez imaginá que {where} sigue un poquito más allá del corte, como si la frase continuara.
+    No cambies el volumen: solo pensá el final "hacia adelante".
+  rationale: Evitar que la intención se relaje antes del corte; imagen sonora en lugar de instrucción corporal.
+  principle_refs: [wulf2013]
+  target: {metric: drift_total_cents, scope: note, goal: toward_zero}
+  follow_ups: {unchanged: [nota-corta-y-alargar], worsened: [sostener-mas-suave]}
+
+- id: nota-corta-y-alargar
+  title: Más corta primero, después alargar
+  addresses: [end_drift, instability]
+  difficulty: 1
+  instruction: >-
+    Cantá la frase cortando {where} más o menos a la mitad de su duración, antes de que cambie.
+    Si sale pareja, en el intento siguiente la alargamos de a poco.
+  rationale: Práctica progresiva — asegurar el tramo estable y extenderlo.
+  principle_refs: [maas2008]
+  target: {metric: drift_total_cents, scope: note, goal: toward_zero}
+  follow_ups: {improved: [sostener-mas-suave], unchanged: [respirar-antes]}
+
+- id: respirar-antes
+  title: Llegar con aire
+  addresses: [end_drift, energy_decay]
+  difficulty: 1
+  instruction: >-
+    Marcá una respiración tranquila justo antes de la parte que termina en {where}, aunque no sea la
+    respiración habitual de la frase, y cantala de nuevo.
+  rationale: Descartar la hipótesis de que se llega al final sin margen de aire.
+  principle_refs: [titze1989]
+  target: {metric: drift_total_cents, scope: note, goal: toward_zero}
+  follow_ups: {unchanged: [vocal-sola]}
+
+- id: vocal-sola
+  title: La nota con una sola vocal
+  addresses: [instability, end_drift]
+  difficulty: 1
+  instruction: >-
+    Cantá la frase reemplazando la sílaba de {where} por su vocal principal sola, sin cerrar ni cambiar
+    la boca hasta el corte. Después volvemos a la letra.
+  rationale: Separar el efecto de la articulación (diptongos, consonante final) del sostén de la altura.
+  principle_refs: []
+  target: {metric: stability_cents, scope: note, goal: decrease}
+  follow_ups: {unchanged: [semiocluido-y-cantar]}
+
+- id: semiocluido-y-cantar
+  title: Trino de labios y después la nota
+  addresses: [instability]
+  difficulty: 2
+  instruction: >-
+    Sin grabar, hacé {where} tres veces con trino de labios (o soplando por un sorbete), pareja y a volumen
+    cómodo. Enseguida grabá la frase cantada buscando esa misma sensación de continuidad.
+  rationale: Los ejercicios de tracto semiocluido se usan como preparación de una emisión pareja y de bajo esfuerzo.
+  principle_refs: [titze2006]
+  cautions: Sin presión ni volumen alto. Si marea, descansar.
+  target: {metric: stability_cents, scope: note, goal: decrease}

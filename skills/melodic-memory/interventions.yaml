@@ -1,0 +1,34 @@
+- id: eco-de-pocas-notas
+  title: Eco de pocas notas
+  addresses: [wrong_note, note_missing]
+  difficulty: 1
+  instruction: >-
+    Escuchá en la referencia solo las dos o tres notas que terminan en {where} y repetilas en eco, sin letra.
+    Hacelo un par de veces sin grabar y después grabá la frase.
+  rationale: Reducir la carga de memoria a un fragmento mínimo y reconstruir.
+  principle_refs: [dowling1978]
+  target: {metric: core_cents, scope: note, goal: toward_zero}
+  follow_ups: {unchanged: [salto-ida-y-vuelta]}
+
+- id: salto-ida-y-vuelta
+  title: El salto, ida y vuelta
+  addresses: [wrong_note]
+  difficulty: 2
+  instruction: >-
+    Cantá solo la nota anterior y {where}, lento, ida y vuelta varias veces sin grabar, escuchando la
+    referencia entre una y otra. Después grabá la frase.
+  rationale: Aislar el intervalo que no está saliendo.
+  principle_refs: []
+  target: {metric: core_cents, scope: note, goal: toward_zero}
+  follow_ups: {unchanged: [contorno-primero]}
+
+- id: contorno-primero
+  title: Primero el dibujo de la melodía
+  addresses: [wrong_note]
+  difficulty: 1
+  instruction: >-
+    Tarareá la frase siguiendo la referencia y prestando atención solo a si la melodía sube o baja en cada paso.
+    Después cantala con las notas.
+  rationale: La memoria melódica se apoya en el contorno y en la escala; se consolida uno y después el otro.
+  principle_refs: [dowling1978]
+  target: {metric: core_cents, scope: note, goal: toward_zero}

@@ -1,0 +1,71 @@
+- id: escuchar-imaginar-cantar
+  title: Escuchar, imaginar y recién después cantar
+  addresses: [pitch_deviation]
+  difficulty: 1
+  instruction: >-
+    Antes de cantar, escuchá {where} en la referencia. Quedate un segundo en silencio imaginando
+    cómo suena y después cantá la frase a volumen medio, sin apurarte al llegar a esa nota.
+  rationale: Reforzar la imagen sonora de la altura antes de emitirla; consigna centrada en el sonido buscado.
+  principle_refs: [pfordresher2007, wulf2013]
+  target: {metric: core_cents, scope: note, goal: toward_zero}
+  follow_ups: {unchanged: [nota-sola-y-encadenar], worsened: [nota-sola-y-encadenar]}
+
+- id: nota-sola-y-encadenar
+  title: La nota sola y después en contexto
+  addresses: [pitch_deviation]
+  difficulty: 1
+  instruction: >-
+    Sin grabar, cantá solo {where}, larga y cómoda, comparándola con la referencia hasta sentir que coinciden.
+    Después agregale la nota anterior, y luego las dos anteriores. Cuando salga, grabá la frase completa.
+  rationale: Reducir la dificultad aislando la nota y reconstruir la frase hacia atrás.
+  principle_refs: [maas2008]
+  target: {metric: core_cents, scope: note, goal: toward_zero}
+  follow_ups: {unchanged: [deslizar-hasta-la-nota], worsened: [escuchar-imaginar-cantar]}
+
+- id: deslizar-hasta-la-nota
+  title: Llegar deslizando y frenar en la nota
+  addresses: [pitch_deviation]
+  difficulty: 2
+  instruction: >-
+    Sin grabar, deslizá la voz lentamente desde la nota anterior hacia {where}, como una sirena suave, y frená
+    cuando sientas que llegaste. Repetilo dos o tres veces y después grabá la frase entrando directo a la nota.
+  rationale: Explorar la zona alrededor de la altura buscada para ubicarla, a volumen cómodo.
+  principle_refs: []
+  cautions: Siempre a volumen cómodo y dentro del rango donde la voz no se tensa.
+  target: {metric: core_cents, scope: note, goal: toward_zero}
+  follow_ups: {unchanged: [escuchar-imaginar-cantar]}
+
+- id: frase-con-silaba-neutra
+  title: La frase con una sílaba neutra
+  addresses: [phrase_tendency, progressive_drift]
+  difficulty: 1
+  instruction: >-
+    Cantá la frase completa con una sola sílaba ("no" o "la"), un poco más lento si podés, y escuchá bien la
+    primera nota en la referencia antes de arrancar.
+  rationale: Sacar la letra para atender solo a la altura; anclar la primera nota de la frase.
+  principle_refs: []
+  target: {metric: mean_signed_cents, scope: phrase, goal: toward_zero}
+  follow_ups: {unchanged: [frase-en-dos-mitades]}
+
+- id: frase-en-dos-mitades
+  title: La frase en dos mitades
+  addresses: [phrase_tendency, progressive_drift]
+  difficulty: 1
+  instruction: >-
+    Cantá solo la primera mitad de la frase y frená. Volvé a escuchar la referencia y cantá la segunda mitad
+    sola. Después grabá la frase entera.
+  rationale: Volver a anclar la altura a mitad de camino para detectar dónde empieza a correrse.
+  principle_refs: [mauch2014]
+  target: {metric: mean_signed_cents, scope: phrase, goal: toward_zero}
+
+- id: entrada-directa
+  title: Entrar directo a la nota
+  addresses: [onset_glide]
+  requires_intent_check: true
+  difficulty: 2
+  instruction: >-
+    Pensá {where} antes de emitirla y entrá directo, como si la tocaras en un teclado. Probá primero
+    con la sílaba "pa" y después con la letra.
+  rationale: Solo si el alumno quiere ataques más limpios; llegar deslizando puede ser parte del estilo.
+  principle_refs: []
+  target: {metric: onset_glide_cents, scope: note, goal: toward_zero}

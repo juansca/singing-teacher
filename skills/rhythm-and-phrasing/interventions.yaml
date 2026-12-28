@@ -1,0 +1,24 @@
+- id: letra-hablada-en-ritmo
+  title: La letra hablada, en ritmo
+  addresses: [timing_deviation]
+  requires_intent_check: true
+  difficulty: 1
+  instruction: >-
+    Sin grabar, decí la letra de la frase hablada, en ritmo, sobre la canción. Fijate bien en qué momento
+    entra {where}. Después grabá la frase cantada.
+  rationale: Separar el ritmo de la altura para fijar la entrada.
+  principle_refs: []
+  target: {metric: onset_dev_s, scope: note, goal: toward_zero}
+  follow_ups: {unchanged: [respirar-un-pulso-antes]}
+
+- id: respirar-un-pulso-antes
+  title: Respirar un pulso antes
+  addresses: [timing_deviation]
+  when: {direction: late}
+  requires_intent_check: true
+  difficulty: 1
+  instruction: >-
+    Tomá el aire un pulso antes de {where}, en ritmo con la canción, para que la entrada salga junto con el pulso.
+  rationale: Una respiración tardía suele atrasar la entrada; es una hipótesis a probar.
+  principle_refs: []
+  target: {metric: onset_dev_s, scope: note, goal: toward_zero}
