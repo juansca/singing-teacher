@@ -189,7 +189,7 @@ export default function ReferencePanel({ fragment, hasVideo, reloadToken, disabl
                 {fromVideo ? "Sacando la melodía del video…" : "♪ Sacar la melodía del video"}
               </button>
             </div>
-            {fromVideo && <progress className="busy-bar" aria-label="Sacando la melodía del video" />}
+            {fromVideo && <div className="busy-bar" role="progressbar" aria-label="Sacando la melodía del video" />}
             <p className="tiny faint">
               Baja el audio del video, separa la voz y saca las notas de este fragmento. Tarda unos segundos (la primera vez, un poco más). Es una aproximación: escuchala antes de
               usarla.
