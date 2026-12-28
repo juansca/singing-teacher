@@ -25,6 +25,8 @@ export class RecorderError extends Error {}
  */
 export class TakeRecorder {
   onLevel: ((level: InputLevel) => void) | null = null;
+  /** Cada bloque de audio de la toma en curso, apenas llega (para dibujar la voz en vivo). */
+  onSamples: ((samples: Float32Array, sampleRate: number) => void) | null = null;
 
   private stream: MediaStream | null = null;
   private ctx: AudioContext | null = null;
@@ -103,6 +105,7 @@ export class TakeRecorder {
   private handleMessage(data: { type: string; samples?: Float32Array; rms?: number; peak?: number }): void {
     if (data.type === "chunk" && data.samples) {
       this.chunks.push(data.samples);
+      this.onSamples?.(data.samples, this.sampleRate);
     } else if (data.type === "level") {
       const peak = data.peak ?? 0;
       const peakDb = 20 * Math.log10(peak);

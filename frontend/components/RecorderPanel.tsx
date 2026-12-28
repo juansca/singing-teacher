@@ -5,11 +5,14 @@ import type { RefObject } from "react";
 
 import { formatClock } from "@/lib/format";
 import { errorMessage, useLatest, useStoredState } from "@/lib/hooks";
+import { detectPitch, hzToMidi } from "@/lib/livePitch";
 import { TakeRecorder } from "@/lib/recorder";
 import { countIn, DEFAULT_PREROLL_S, MAX_TAKE_S, MIN_TAKE_S, playbackOffset, recordSeekTime, shouldAutoStop } from "@/lib/timing";
-import type { Fragment } from "@/lib/types";
+import type { Fragment, RefNote } from "@/lib/types";
 import { YT_STATE } from "@/lib/youtube";
 
+import LiveLane from "./LiveLane";
+import type { LiveLaneHandle } from "./LiveLane";
 import { useNotation } from "./NotationProvider";
 import type { PlayerHandle } from "./YouTubePlayer";
 
@@ -24,6 +27,8 @@ interface Props {
   fragment: Fragment | null;
   hasVideo: boolean;
   player: RefObject<PlayerHandle | null>;
+  /** Melodía de referencia del fragmento, para el carril de notas. */
+  reference: RefNote[] | null;
   /** Consigna vigente del profesor: queda a la vista mientras se canta. */
   consigna: string | null;
   /** Hay una toma subiéndose o el profesor está respondiendo: no se puede grabar todavía. */
@@ -35,7 +40,7 @@ interface Props {
 
 const ARM_TIMEOUT_MS = 10000;
 
-const RecorderPanel = forwardRef<RecorderHandle, Props>(function RecorderPanel({ fragment, hasVideo, player, consigna, busyLabel, onRecordingChange, onTake }, ref) {
+const RecorderPanel = forwardRef<RecorderHandle, Props>(function RecorderPanel({ fragment, hasVideo, player, reference, consigna, busyLabel, onRecordingChange, onTake }, ref) {
   const { text: nt } = useNotation();
   const [phase, setPhaseState] = useState<Phase>("idle");
   const [error, setError] = useState("");
@@ -52,7 +57,9 @@ const RecorderPanel = forwardRef<RecorderHandle, Props>(function RecorderPanel({
   const timerRef = useRef<number | null>(null);
   const offsetRef = useRef<number | null>(null);
   const withPlaybackRef = useRef(false);
-  const meterRef = useRef<HTMLElement>(null);
+  const meterRef = useRef<HTMLDivElement>(null);
+  const laneRef = useRef<LiveLaneHandle>(null);
+  const referenceRef = useLatest(reference);
   const onTakeRef = useLatest(onTake);
   const onRecordingRef = useLatest(onRecordingChange);
 
@@ -76,7 +83,7 @@ const RecorderPanel = forwardRef<RecorderHandle, Props>(function RecorderPanel({
     clearTimer();
     recRef.current?.close();
     recRef.current = null;
-    if (meterRef.current) meterRef.current.style.transform = "scaleX(0)";
+    meterRef.current?.style.setProperty("--level", "0");
   }, []);
 
   // Al salir de la pantalla se suelta el micrófono.
@@ -138,8 +145,21 @@ const RecorderPanel = forwardRef<RecorderHandle, Props>(function RecorderPanel({
     const rec = new TakeRecorder();
     recRef.current = rec;
     rec.onLevel = (level) => {
-      if (meterRef.current) meterRef.current.style.transform = `scaleX(${level.fraction.toFixed(3)})`;
+      meterRef.current?.style.setProperty("--level", level.fraction.toFixed(3));
       if (level.clipping && phaseRef.current === "recording") setClipped(true);
+    };
+    // Carril en vivo. A capela no hay línea de tiempo común: la voz se ancla en la primera nota de la referencia.
+    laneRef.current?.reset();
+    let capelaShift: number | null = null;
+    rec.onSamples = (samples, sampleRate) => {
+      const hz = detectPitch(samples, sampleRate);
+      const takeTime = rec.elapsedS - samples.length / sampleRate / 2;
+      if (withPlayback) {
+        if (offsetRef.current !== null) laneRef.current?.push(takeTime + offsetRef.current, hz === null ? null : hzToMidi(hz));
+        return;
+      }
+      if (capelaShift === null && hz !== null) capelaShift = (referenceRef.current?.[0]?.start_s ?? takeTime) - takeTime;
+      laneRef.current?.push(takeTime + (capelaShift ?? 0), hz === null ? null : hzToMidi(hz));
     };
     try {
       await rec.open();
@@ -219,18 +239,35 @@ const RecorderPanel = forwardRef<RecorderHandle, Props>(function RecorderPanel({
         </p>
       )}
 
-      <div className="rec-main">
-        {active ? (
-          <button type="button" className="btn big" onClick={() => void stop()} disabled={phase === "finishing"}>
-            {phase === "recording" || phase === "finishing" ? "■ Detener" : "Cancelar"}
-          </button>
-        ) : (
-          <button type="button" className="btn primary big" onClick={() => void start()} disabled={blocked}>
-            ● Grabar
-          </button>
+      <div className="lane-wrap">
+        <LiveLane ref={laneRef} notes={reference} duration={fragment ? fragment.end_s - fragment.start_s : 8} lead={aCapela ? 0 : preroll} live={phase === "recording"} />
+        {phase === "recording" && count > 0 && (
+          <span className="count-in" key={count} aria-hidden="true">
+            {count}
+          </span>
         )}
+      </div>
+
+      <div className="rec-main">
+        <div className={`rec-ring${active ? " on" : ""}${clipped ? " clip" : ""}`} ref={meterRef}>
+          {active ? (
+            <button type="button" className="rec-btn stop" onClick={() => void stop()} disabled={phase === "finishing"} aria-label={phase === "recording" || phase === "finishing" ? "Detener" : "Cancelar"}>
+              <i aria-hidden="true" />
+            </button>
+          ) : (
+            <button type="button" className="rec-btn" onClick={() => void start()} disabled={blocked} aria-label="Grabar">
+              <i aria-hidden="true" />
+            </button>
+          )}
+        </div>
 
         <div className="rec-status" role="status" aria-live="polite">
+          {phase === "idle" && !busyLabel && (
+            <span className="rec-idle">
+              <b>Grabar</b>
+              <span className="small muted">{aCapela ? "A capela: cortás vos cuando terminás." : `La canción arranca ${preroll} s antes y la grabación se corta sola al final.`}</span>
+            </span>
+          )}
           {phase === "idle" && busyLabel && (
             <>
               <span className="spinner" aria-hidden="true" />
@@ -253,12 +290,6 @@ const RecorderPanel = forwardRef<RecorderHandle, Props>(function RecorderPanel({
             </>
           )}
         </div>
-
-        {active && (
-          <div className={`meter${clipped ? " clip" : ""}`} role="img" aria-label="Nivel de entrada del micrófono">
-            <i ref={meterRef} />
-          </div>
-        )}
       </div>
 
       {clipped && active && <p className="small" style={{ color: "var(--off-ink)" }}>El micrófono está saturando: alejate un poco o bajá la ganancia.</p>}

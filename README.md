@@ -60,7 +60,7 @@ La API de Anthropic no ofrece voz, así que Claude razona y la voz es una capa a
    - Escribirla: `La3:1 Si3:0.5 r:0.5 Do#4:2` (o en cifrado, `A3:1 B3:0.5 r:0.5 C#4:2`) → nota:duración, `r` es silencio. Do4 es el Do central. Con BPM las duraciones son tiempos (negras); sin BPM, segundos. El "desfase" es cuántos segundos después del inicio del fragmento empieza la primera nota.
    - Subir un `.mid` o `.musicxml` (sin comprimir).
    - Grabar la melodía (cantada o tocada por vos o por tu profesor) y elegir "Usar esta toma como referencia".
-4. **Ponete auriculares y grabá**. La canción arranca un par de segundos antes del fragmento y la grabación se corta sola al final. También podés grabar a capela.
+4. **Ponete auriculares y grabá**. La canción arranca un par de segundos antes del fragmento y la grabación se corta sola al final. También podés grabar a capela. Mientras cantás, el carril de notas dibuja tu voz en vivo sobre la melodía de referencia: azul cuando estás en la nota, ámbar o rojo cuando te alejás (cantar una octava arriba o abajo cuenta como estar en la nota). Es una guía; la medición fina es la de la toma ya grabada.
 5. **Mirá la curva y leé (o escuchá) al profesor**. El tramo del que habla queda resaltado. La consigna para el próximo intento queda a la vista.
 6. **Cantá de nuevo**. El profesor te dice si la métrica que estaban trabajando mejoró, quedó igual o empeoró, y cambia de estrategia si hace falta. En "Comparar" ves los dos intentos superpuestos.
 

@@ -81,7 +81,14 @@ export default function HomePage() {
     <main className="shell">
       <div className="stack loose">
         <section className="card hero">
-          <h1>¿Qué canción practicamos hoy?</h1>
+          <div className="hero-art" aria-hidden="true">
+            {[38, 64, 46, 82, 54, 96, 60, 74, 42, 66, 30].map((h, i) => (
+              <i key={i} style={{ height: `${h}%`, animationDelay: `${i * -0.23}s` }} />
+            ))}
+          </div>
+          <h1>
+            ¿Qué <em>cantamos</em> hoy?
+          </h1>
           <p className="muted">Pegá el enlace de YouTube, marcá un fragmento, cantalo con auriculares y recibí una sola cosa concreta para probar en el próximo intento.</p>
           <form
             className="quick-form"
@@ -122,7 +129,7 @@ export default function HomePage() {
           </div>
         )}
 
-        <div className="grid-2">
+        <div className="home-grid">
           <section className="card" aria-labelledby="songs-title">
             <div className="card-head">
               <h2 id="songs-title">Tus canciones</h2>
@@ -135,15 +142,20 @@ export default function HomePage() {
                 Empezá con el formulario de arriba.
               </div>
             ) : (
-              <ul className="list">
+              <ul className="songs">
                 {songs.map((song) => (
-                  <li key={song.id}>
-                    <div className="grow">
-                      <div className="title">{song.title}</div>
-                      <div className="small muted">
-                        {plural(song.fragments.length, "fragmento", "fragmentos")} · {song.last_practiced ? `última práctica: ${formatDate(song.last_practiced)}` : "sin practicar todavía"}
-                        {!song.video_id && " · sin video"}
-                      </div>
+                  <li key={song.id} className="song">
+                    <button type="button" className="song-cover" disabled={busy} onClick={() => void practice(song.id)} aria-label={`Practicar ${song.title}`}>
+                      {/* La tapa es la miniatura del video que ya se reproduce desde YouTube. */}
+                      {song.video_id ? <img src={`https://i.ytimg.com/vi/${song.video_id}/mqdefault.jpg`} alt="" loading="lazy" /> : <span className="song-glyph">♪</span>}
+                      <span className="song-play" aria-hidden="true">
+                        ▶
+                      </span>
+                    </button>
+                    <div className="title">{song.title}</div>
+                    <div className="small muted">
+                      {plural(song.fragments.length, "fragmento", "fragmentos")} · {song.last_practiced ? `última práctica: ${formatDate(song.last_practiced)}` : "sin practicar todavía"}
+                      {!song.video_id && " · a capela"}
                     </div>
                     <div className="row" style={{ gap: 6 }}>
                       <button type="button" className="btn small primary" disabled={busy} onClick={() => void practice(song.id)}>

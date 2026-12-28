@@ -24,12 +24,12 @@ import { listeningHint } from "@/lib/commands";
 import type { VoiceCommand } from "@/lib/commands";
 import { ConversationController, FILLER_TAKE } from "@/lib/conversation";
 import type { ConversationBlock, ConversationState } from "@/lib/conversation";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, plural } from "@/lib/format";
 import { errorMessage, useLatest, useStoredState } from "@/lib/hooks";
 import { DEFAULT_VOICE_SETTINGS, HybridVoiceProvider } from "@/lib/localVoice";
 import type { VoiceSettings } from "@/lib/localVoice";
 import { activeIntervention, feedbackFor, highlightsFor, orderMessages, takeNumber } from "@/lib/session";
-import type { Message, SessionDetail, TeacherTurn, VocalAnalysis, VoiceStatus } from "@/lib/types";
+import type { Message, RefNote, SessionDetail, TeacherTurn, VocalAnalysis, VoiceStatus } from "@/lib/types";
 import { YT_STATE } from "@/lib/youtube";
 
 type Pending = "upload" | "attempt" | "text" | null;
@@ -52,6 +52,8 @@ export default function PracticePage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [refToken, setRefToken] = useState(0);
+  const [reference, setReference] = useState<RefNote[] | null>(null);
+  const [refVersion, setRefVersion] = useState(0);
   const [view, setView] = useStoredState<"simple" | "technical">("vc.view", "simple");
   const [voiceOn, setVoiceOn] = useStoredState("vc.teacherVoice", false);
   const [voiceSettings, setVoiceSettings] = useStoredState<VoiceSettings>("vc.voiceSettings", DEFAULT_VOICE_SETTINGS);
@@ -72,6 +74,7 @@ export default function PracticePage() {
   const canvasRef = useRef<PitchCanvasHandle | null>(null);
   const levelRef = useRef<HTMLElement | null>(null);
   const takesRef = useRef<HTMLElement>(null);
+  const singRef = useRef<HTMLElement>(null);
   const recordingRef = useRef(false);
   const initialised = useRef(false);
   const voice = useMemo(() => (typeof window === "undefined" ? null : new HybridVoiceProvider()), []);
@@ -145,6 +148,23 @@ export default function PracticePage() {
     if (!song) return;
     if (fragmentId === null || !song.fragments.some((f) => f.id === fragmentId)) setFragmentId(song.fragments[0]?.id ?? null);
   }, [song, fragmentId]);
+
+  // Melodía de referencia del fragmento, para el carril de notas.
+  const hasReference = fragment?.has_reference ?? false;
+  useEffect(() => {
+    setReference(null);
+    if (fragmentId === null || !hasReference) return;
+    let cancelled = false;
+    api
+      .getReference(fragmentId)
+      .then((r) => {
+        if (!cancelled) setReference(r?.notes ?? null);
+      })
+      .catch(() => undefined); // el panel de referencia ya muestra el error
+    return () => {
+      cancelled = true;
+    };
+  }, [fragmentId, hasReference, refVersion]);
 
   // Análisis de la toma seleccionada (se guarda en memoria).
   useEffect(() => {
@@ -256,6 +276,8 @@ export default function PracticePage() {
       if (rec) {
         voice?.cancel();
         setNotice("");
+        // El carril y el botón quedan a la vista mientras se canta.
+        singRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     },
     [voice],
@@ -415,6 +437,7 @@ export default function PracticePage() {
       await api.referenceFromAttempt(a.fragment_id, id);
       await reload();
       setRefToken((n) => n + 1);
+      setRefVersion((n) => n + 1);
       setNotice(`Listo: la toma ${takeNumber(attempts, id)} es ahora la referencia de «${a.fragment_label}». Se aplica a las próximas tomas.`);
     });
 
@@ -460,6 +483,17 @@ export default function PracticePage() {
     );
   }
 
+  // Recorrido de la práctica: qué está hecho y qué toca ahora. Después de la devolución se vuelve a cantar.
+  const lastAttempt = attempts[attempts.length - 1] ?? null;
+  const hasFeedback = lastAttempt !== null && feedbackFor(messages, lastAttempt.id) !== null;
+  const steps = [
+    { id: "paso-fragmento", label: "Fragmento", hint: fragment ? fragment.label : "Marcá qué parte cantar", done: Boolean(fragment) },
+    { id: "paso-melodia", label: "Melodía", hint: hasReference ? "cargada" : "opcional", done: hasReference },
+    { id: "paso-cantar", label: "Cantá", hint: attempts.length ? plural(attempts.length, "toma", "tomas") : "Grabá tu primera toma", done: attempts.length > 0 },
+    { id: "paso-devolucion", label: "Devolución", hint: consigna ? "Hay una consigna para probar" : "Qué probar en la próxima", done: hasFeedback },
+  ];
+  const currentStep = recording ? 2 : !fragment ? 0 : !hasReference && attempts.length === 0 ? 1 : pending === "attempt" || (lastAttempt !== null && !hasFeedback) ? 3 : 2;
+
   const busyLabel = pending === "upload" ? "Analizando tu toma…" : pending === "attempt" ? "El profesor está escuchando tu toma…" : pending === "text" ? "El profesor está respondiendo…" : null;
 
   return (
@@ -485,9 +519,23 @@ export default function PracticePage() {
         </div>
       </div>
 
+      <nav className="steps" aria-label="Recorrido de la práctica">
+        {steps.map((st, i) => (
+          <a key={st.id} href={`#${st.id}`} className={`step${st.done ? " done" : ""}`} aria-current={i === currentStep ? "step" : undefined}>
+            <span className="step-n" aria-hidden="true">
+              {st.done && i !== currentStep ? "✓" : i + 1}
+            </span>
+            <span className="step-text">
+              <b>{st.label}</b>
+              <small>{st.hint}</small>
+            </span>
+          </a>
+        ))}
+      </nav>
+
       <div className="practice">
         <div className="practice-main">
-          <section className="card" aria-label="Canción, fragmento y grabación">
+          <section className="card" id="paso-fragmento" aria-label="Canción y fragmento">
             <div className="stage">
               {song.video_id ? (
                 <YouTubePlayer ref={playerRef} videoId={song.video_id} onStateChange={(state) => setPlayerPlaying(state === YT_STATE.PLAYING || state === YT_STATE.BUFFERING)} />
@@ -502,19 +550,36 @@ export default function PracticePage() {
               )}
               <div className="stack">
                 <FragmentPanel ref={fragmentRef} song={song} selectedId={fragmentId} onSelect={setFragmentId} player={playerRef} disabled={recording} onChanged={async () => void (await reload())} />
-                <hr className="rule" />
-                <RecorderPanel
-                  ref={recorderRef}
-                  fragment={fragment}
-                  hasVideo={Boolean(song.video_id)}
-                  player={playerRef}
-                  consigna={consigna ? consigna.instruction : null}
-                  busyLabel={busyLabel}
-                  onRecordingChange={onRecordingChange}
-                  onTake={handleTake}
-                />
               </div>
             </div>
+          </section>
+
+          {fragment && (
+            <div id="paso-melodia">
+              <ReferencePanel
+                fragment={fragment}
+                reloadToken={refToken}
+                disabled={recording}
+                onChanged={async () => {
+                  await reload();
+                  setRefVersion((n) => n + 1);
+                }}
+                onPlayingChange={setRefPlaying}
+              />
+            </div>
+          )}
+
+          <section className={`card sing${recording ? " live" : ""}`} id="paso-cantar" aria-label="Cantar" ref={singRef}>
+            <RecorderPanel
+              ref={recorderRef}
+              fragment={fragment}
+              player={playerRef}
+              reference={reference}
+              consigna={consigna ? consigna.instruction : null}
+              busyLabel={busyLabel}
+              onRecordingChange={onRecordingChange}
+              onTake={handleTake}
+            />
           </section>
 
           {error && (
@@ -594,11 +659,9 @@ export default function PracticePage() {
               )}
             </section>
           )}
-
-          {fragment && <ReferencePanel fragment={fragment} reloadToken={refToken} disabled={recording} onChanged={async () => void (await reload())} onPlayingChange={setRefPlaying} />}
         </div>
 
-        <aside className="practice-side">
+        <aside className="practice-side" id="paso-devolucion">
           <Conversation
             messages={messages}
             attempts={attempts}
