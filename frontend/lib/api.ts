@@ -112,6 +112,7 @@ export const api = {
     form.append("transpose", String(Math.round(transpose)));
     return request<Reference>(`/api/fragments/${fragmentId}/reference/file`, { method: "POST", body: form });
   },
+  referenceFromVideo: (fragmentId: number) => request<Reference>(`/api/fragments/${fragmentId}/reference/from-video`, { method: "POST" }),
   referenceFromAttempt: (fragmentId: number, attemptId: number) =>
     request<Reference>(`/api/fragments/${fragmentId}/reference/from-attempt/${attemptId}`, { method: "POST" }),
   deleteReference: (fragmentId: number) => request<void>(`/api/fragments/${fragmentId}/reference`, { method: "DELETE" }),

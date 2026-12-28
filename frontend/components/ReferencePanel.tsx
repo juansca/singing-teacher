@@ -16,6 +16,8 @@ import { useNotation } from "./NotationProvider";
 
 interface Props {
   fragment: Fragment;
+  /** La canción tiene video de YouTube: se puede sacar la melodía de ahí. */
+  hasVideo: boolean;
   /** Cambia cuando la referencia se modificó desde otro lado (p. ej. «usar esta toma»). */
   reloadToken: number;
   disabled: boolean;
@@ -31,12 +33,13 @@ const num = (text: string, fallback: number): number => {
   return text.trim() !== "" && Number.isFinite(v) ? v : fallback;
 };
 
-export default function ReferencePanel({ fragment, reloadToken, disabled, onChanged, onPlayingChange }: Props) {
+export default function ReferencePanel({ fragment, hasVideo, reloadToken, disabled, onChanged, onPlayingChange }: Props) {
   const { note: nn, notation } = useNotation();
   const example = referenceExample(notation);
   const [reference, setReference] = useState<Reference | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [fromVideo, setFromVideo] = useState(false);
   const [error, setError] = useState("");
   const [playing, setPlaying] = useState(false);
   const playback = useRef<TonePlayback | null>(null);
@@ -134,6 +137,11 @@ export default function ReferencePanel({ fragment, reloadToken, disabled, onChan
     });
   };
 
+  const extractFromVideo = () => {
+    setFromVideo(true);
+    void run(() => api.referenceFromVideo(fragment.id)).finally(() => setFromVideo(false));
+  };
+
   const remove = () => {
     if (!window.confirm("¿Borrar la melodía de referencia de este fragmento?")) return;
     void run(() => api.deleteReference(fragment.id));
@@ -170,9 +178,23 @@ export default function ReferencePanel({ fragment, reloadToken, disabled, onChan
       </summary>
       <div className="panel-body stack">
         <p className="small muted">
-          Sin referencia la app igual mide estabilidad, deriva y consistencia entre tomas, pero no puede comprobar si las notas son las de la composición. El enlace de YouTube solo
-          sirve para escuchar: la melodía la aportás vos, escrita, en un archivo, o subiendo el audio de la canción para que la app la saque de la voz.
+          Sin referencia la app igual mide estabilidad, deriva y consistencia entre tomas, pero no puede comprobar si las notas son las de la composición. La app
+          puede sacarla sola de la voz del video, o la cargás vos escrita o en un archivo.
         </p>
+
+        {hasVideo && (
+          <div className="stack tight">
+            <div>
+              <button type="button" className="btn primary" onClick={extractFromVideo} disabled={busy || disabled}>
+                {fromVideo ? "Sacando la melodía del video…" : "♪ Sacar la melodía del video"}
+              </button>
+            </div>
+            <p className="tiny faint">
+              Baja el audio del video, separa la voz y saca las notas de este fragmento. Tarda unos segundos (la primera vez, un poco más). Es una aproximación: escuchala antes de
+              usarla.
+            </p>
+          </div>
+        )}
 
         {loading && <p className="small faint">Cargando la referencia…</p>}
 

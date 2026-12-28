@@ -53,9 +53,10 @@ La API de Anthropic no ofrece voz, así que Claude razona y la voz es una capa a
 
 ## Cómo se usa
 
-1. **Elegí la canción**: título y enlace de YouTube. Se reproduce con el reproductor oficial; la app no descarga ni analiza el audio de YouTube (sí puede analizar un archivo de audio que subas vos, ver el paso 3).
+1. **Elegí la canción**: título y enlace de YouTube. Se reproduce con el reproductor oficial; la app solo baja su audio si le pedís que saque la melodía de ahí (ver el paso 3).
 2. **Marcá un fragmento**: reproducí hasta donde empieza la frase, "Marcar inicio"; hasta donde termina, "Marcar fin".
-3. **(Opcional pero recomendado) Cargá la melodía de referencia** del fragmento. Sin ella la app igual mide estabilidad, caídas al final de las notas, ataques y consistencia entre intentos, pero no puede decirte si las notas son las de la canción. Cuatro formas:
+3. **(Opcional pero recomendado) Cargá la melodía de referencia** del fragmento. Sin ella la app igual mide estabilidad, caídas al final de las notas, ataques y consistencia entre intentos, pero no puede decirte si las notas son las de la canción. Cinco formas:
+   - **Sacarla del video** con «Sacar la melodía del video»: la app baja el audio del video de YouTube, separa la voz y saca las notas del fragmento, sin subir nada. Hay que instalarlo una vez con `make melody` y reiniciar el backend. Es una aproximación para practicar: escuchala con «Escuchar referencia» antes de usarla, y si hay coros fuertes puede irse a las armonías. El audio queda en `data/songs/` para no bajarlo de nuevo.
    - **Subir el audio de la canción** (`.mp3`, `.wav`, `.flac`, `.ogg`) en «Subir un archivo»: la app separa la voz del acompañamiento y saca las notas del fragmento. Hay que instalarlo una vez con `make melody` y reiniciar el backend. El archivo tiene que ser la canción completa; si en el video la canción empieza más tarde que en el archivo (una introducción, por ejemplo), poné esa diferencia en «Desfase con el video». Es una aproximación para practicar: escuchala con «Escuchar referencia» antes de usarla, y si hay coros fuertes puede irse a las armonías. El audio no se guarda.
    - Escribirla: `La3:1 Si3:0.5 r:0.5 Do#4:2` (o en cifrado, `A3:1 B3:0.5 r:0.5 C#4:2`) → nota:duración, `r` es silencio. Do4 es el Do central. Con BPM las duraciones son tiempos (negras); sin BPM, segundos. El "desfase" es cuántos segundos después del inicio del fragmento empieza la primera nota.
    - Subir un `.mid` o `.musicxml` (sin comprimir).

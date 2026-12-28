@@ -8,7 +8,11 @@ revisada: conviene escucharla con «Escuchar referencia» antes de usarla.
 from __future__ import annotations
 
 import math
+import shutil
+import subprocess
+import tempfile
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -78,3 +82,30 @@ def notes_from_song(path: str, start_s: float, end_s: float) -> list[tuple[float
     if not notes:
         raise ReferenceError("No encontré voz cantada en ese tramo del audio.")
     return notes
+
+
+def notes_from_video(video_id: str, cache_dir: Path, start_s: float, end_s: float) -> list[tuple[float, float, float]]:
+    """Como ``notes_from_song`` pero con el audio del video de YouTube, que se baja una vez y queda en ``cache_dir``."""
+    try:
+        from yt_dlp import YoutubeDL
+        from yt_dlp.utils import DownloadError
+    except ImportError as e:
+        raise MelodyUnavailable("Para sacar la melodía del video hay que instalar esa parte: corré «make melody» y reiniciá el backend.") from e
+    # shortcut: sin ffmpeg solo se puede convertir con afconvert (macOS); en otro sistema, instalar ffmpeg.
+    ffmpeg, afconvert = shutil.which("ffmpeg"), shutil.which("afconvert")
+    if not (ffmpeg or afconvert):
+        raise ReferenceError("Para leer el audio del video hace falta ffmpeg. Instalalo, o subí el archivo de audio de la canción.")
+    m4a = cache_dir / f"{video_id}.m4a"
+    if not m4a.exists():
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            with YoutubeDL({"format": "bestaudio[ext=m4a]", "outtmpl": str(m4a), "noplaylist": True, "quiet": True, "no_warnings": True}) as ydl:
+                ydl.download([f"https://www.youtube.com/watch?v={video_id}"])
+        except DownloadError as e:
+            raise ReferenceError("No pude bajar el audio de ese video. Probá de nuevo o subí el archivo de audio de la canción.") from e
+    with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
+        cmd = [ffmpeg, "-y", "-loglevel", "error", "-i", str(m4a), wav.name] if ffmpeg else [afconvert, "-f", "WAVE", "-d", "LEI16", str(m4a), wav.name]
+        if subprocess.run(cmd, capture_output=True).returncode != 0:
+            m4a.unlink(missing_ok=True)  # descarga rota: que el próximo intento la vuelva a bajar
+            raise ReferenceError("No pude leer el audio de ese video. Probá de nuevo o subí el archivo de audio de la canción.")
+        return notes_from_song(wav.name, start_s, end_s)

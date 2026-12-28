@@ -150,6 +150,26 @@ def test_referencia_desde_el_audio_de_la_cancion(client, monkeypatch):
     assert client.get(url.removesuffix("/file")).json()["source"] == "audio"  # un intento fallido no pisa la referencia
 
 
+def test_referencia_desde_el_video(client, monkeypatch, settings):
+    from vocalcoach.melody import extract
+
+    _, frag, _ = setup_song(client, with_reference=False)  # fragmento de 10 a 14 s
+    calls = []
+    monkeypatch.setattr(extract, "notes_from_video", lambda *a: calls.append(a) or [(0.2, 0.9, 57.0)])
+    url = f"/api/fragments/{frag['id']}/reference/from-video"
+    r = client.post(url)
+    assert r.status_code == 200, r.text
+    assert r.json()["source"] == "audio" and r.json()["notes"][0]["name"] == "A3"
+    (video_id, cache_dir, start, end), = calls
+    assert len(video_id) == 11 and cache_dir == settings.data_dir / "songs" and (start, end) == (10.0, 14.0)
+
+    def fails(*a):
+        raise extract.ReferenceError("No pude bajar el audio de ese video.")
+
+    monkeypatch.setattr(extract, "notes_from_video", fails)
+    assert client.post(url).status_code == 422
+
+
 def test_mensajes_del_alumno_en_modo_basico(client):
     _, _, sess = setup_song(client)
     t = client.post(f"/api/sessions/{sess['id']}/messages", json={"text": "Hoy quiero trabajar los finales de frase"}).json()

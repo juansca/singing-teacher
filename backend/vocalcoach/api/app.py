@@ -347,6 +347,21 @@ def _reference_from_song(f: m.Fragment, file: UploadFile, suffix: str, offset_s:
             raise HTTPException(422, str(e)) from e
 
 
+@app.post("/api/fragments/{fragment_id}/reference/from-video", response_model=s.ReferenceOut)
+def put_reference_from_video(fragment_id: int, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    """Saca la melodía cantada del tramo del fragmento, del audio del video de YouTube de la canción."""
+    f = _get(db, m.Fragment, fragment_id, "el fragmento")
+    if not f.song.video_id:
+        raise HTTPException(422, "Esta canción no tiene un enlace de YouTube: subí el archivo de audio.")
+    try:
+        notes = melody.from_notes(melody_extract.notes_from_video(f.song.video_id, settings.data_dir / "songs", f.start_s, f.end_s))
+    except melody_extract.MelodyUnavailable as e:
+        raise HTTPException(503, str(e)) from e
+    except melody.ReferenceError as e:
+        raise HTTPException(422, str(e)) from e
+    return _store_reference(db, f, "audio", notes)
+
+
 @app.post("/api/fragments/{fragment_id}/reference/from-attempt/{attempt_id}", response_model=s.ReferenceOut)
 def put_reference_from_attempt(fragment_id: int, attempt_id: int, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
     """Usa una grabación propia o autorizada (ya analizada) como melodía de referencia."""

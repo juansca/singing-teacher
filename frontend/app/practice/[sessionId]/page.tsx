@@ -558,6 +558,7 @@ export default function PracticePage() {
             <div id="paso-melodia">
               <ReferencePanel
                 fragment={fragment}
+                hasVideo={Boolean(song.video_id)}
                 reloadToken={refToken}
                 disabled={recording}
                 onChanged={async () => {
@@ -573,6 +574,7 @@ export default function PracticePage() {
             <RecorderPanel
               ref={recorderRef}
               fragment={fragment}
+              hasVideo={Boolean(song.video_id)}
               player={playerRef}
               reference={reference}
               consigna={consigna ? consigna.instruction : null}
