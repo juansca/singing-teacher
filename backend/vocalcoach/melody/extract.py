@@ -23,6 +23,7 @@ from .reference import ReferenceError
 PAD_S = 1.0
 # Rango de voz cantada (Do2–Do6): fuera de esto casi siempre es un error de octava o un instrumento.
 FMIN, FMAX = 65.0, 1050.0
+DOWNLOAD_ATTEMPTS = 3
 
 
 class MelodyUnavailable(Exception):
@@ -98,11 +99,16 @@ def notes_from_video(video_id: str, cache_dir: Path, start_s: float, end_s: floa
     m4a = cache_dir / f"{video_id}.m4a"
     if not m4a.exists():
         cache_dir.mkdir(parents=True, exist_ok=True)
-        try:
-            with YoutubeDL({"format": "bestaudio[ext=m4a]", "outtmpl": str(m4a), "noplaylist": True, "quiet": True, "no_warnings": True}) as ydl:
-                ydl.download([f"https://www.youtube.com/watch?v={video_id}"])
-        except DownloadError as e:
-            raise ReferenceError("No pude bajar el audio de ese video. Probá de nuevo o subí el archivo de audio de la canción.") from e
+        # Con deno o node instalado yt-dlp usa el camino que YouTube soporta; sin ninguno igual prueba.
+        opts = {"format": "bestaudio[ext=m4a]", "outtmpl": str(m4a), "noplaylist": True, "quiet": True, "no_warnings": True, "noprogress": True, "js_runtimes": {"deno": {}, "node": {}}}
+        for attempt in range(DOWNLOAD_ATTEMPTS):  # YouTube rechaza descargas cada tanto (403) y al reintentar anda
+            try:
+                with YoutubeDL(opts) as ydl:
+                    ydl.download([f"https://www.youtube.com/watch?v={video_id}"])
+                break
+            except DownloadError as e:
+                if attempt == DOWNLOAD_ATTEMPTS - 1:
+                    raise ReferenceError("No pude bajar el audio de ese video. Probá de nuevo en un rato o subí el archivo de audio de la canción.") from e
     with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
         cmd = [ffmpeg, "-y", "-loglevel", "error", "-i", str(m4a), wav.name] if ffmpeg else [afconvert, "-f", "WAVE", "-d", "LEI16", str(m4a), wav.name]
         if subprocess.run(cmd, capture_output=True).returncode != 0:

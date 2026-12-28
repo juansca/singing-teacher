@@ -57,3 +57,43 @@ def test_melodia_de_la_voz_y_no_del_acompanamiento(tmp_path):
 
     with pytest.raises(extract.ReferenceError):  # el archivo termina antes del fragmento
         extract.notes_from_song(str(tmp_path / "cancion.wav"), 500, 510)
+
+
+def test_la_descarga_del_video_se_reintenta_y_queda_guardada(tmp_path, monkeypatch):
+    yt_dlp = pytest.importorskip("yt_dlp")
+    from vocalcoach.melody import extract
+
+    downloads = []
+
+    class FakeYDL:
+        def __init__(self, opts):
+            self.target = opts["outtmpl"]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def download(self, urls):
+            downloads.append(urls[0])
+            if len(downloads) < 3:
+                raise yt_dlp.utils.DownloadError("HTTP Error 403: Forbidden")
+            open(self.target, "wb").write(b"m4a")
+
+    monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
+    monkeypatch.setattr(extract.shutil, "which", lambda name: "/usr/bin/ffmpeg" if name == "ffmpeg" else None)
+    monkeypatch.setattr(extract.subprocess, "run", lambda cmd, **kw: type("R", (), {"returncode": 0})())
+    monkeypatch.setattr(extract, "notes_from_song", lambda path, a, b: [(a, b, 60.0)])
+
+    assert extract.notes_from_video("abcdefghijk", tmp_path, 1.0, 2.0) == [(1.0, 2.0, 60.0)]
+    assert len(downloads) == 3 and downloads[0].endswith("v=abcdefghijk")
+    extract.notes_from_video("abcdefghijk", tmp_path, 1.0, 2.0)
+    assert len(downloads) == 3  # la segunda vez usa el audio guardado
+
+    def always_403(self, urls):
+        raise yt_dlp.utils.DownloadError("HTTP Error 403: Forbidden")
+
+    monkeypatch.setattr(FakeYDL, "download", always_403)
+    with pytest.raises(extract.ReferenceError, match="No pude bajar"):
+        extract.notes_from_video("zzzzzzzzzzz", tmp_path, 1.0, 2.0)
