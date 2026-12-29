@@ -24,6 +24,9 @@ PAD_S = 1.0
 # Rango de voz cantada (Do2–Do6): fuera de esto casi siempre es un error de octava o un instrumento.
 FMIN, FMAX = 65.0, 1050.0
 DOWNLOAD_ATTEMPTS = 3
+BETWEEN_SEMITONES = 0.3  # a más de 30 cents del semitono más cercano, la nota está «entre dos»
+JOIN_GAP_S = 0.25  # silencio máximo entre dos pedazos de la misma nota
+MIN_NOTE_S = 0.06  # más corto que esto es un chasquido del estimador, no una nota
 
 
 class MelodyUnavailable(Exception):
@@ -79,10 +82,39 @@ def notes_from_song(path: str, start_s: float, end_s: float) -> list[tuple[float
     for n in segment_notes(detector.detect(vocals, sr, FMIN, FMAX)):
         start, end = max(0.0, n.start - lead), min(length, n.end - lead)
         if end > start:
-            notes.append((start, end, float(round(69 + 12 * math.log2(n.pitch_hz / 440)))))
+            notes.append((start, end, 69 + 12 * math.log2(n.pitch_hz / 440)))
+    notes = tidy_notes(notes)
     if not notes:
         raise ReferenceError("No encontré voz cantada en ese tramo del audio.")
     return notes
+
+
+def tidy_notes(notes: list[tuple[float, float, float]]) -> list[tuple[float, float, float]]:
+    """Pasa las notas medidas (midi con decimales) a semitonos y limpia lo que no es melodía.
+
+    Un cantante no canta sobre la grilla: entra desde abajo, cae al final de la frase y corta la nota en
+    cada consonante. Sin esto, una nota sostenida sale en pedazos y una nota algo baja sale como su vecina.
+    """
+    if not notes:
+        return []
+    # Cuánto se canta cada nota (sin contar octavas), según las notas que cayeron claramente en un semitono.
+    sung = [0.0] * 12
+    for start, end, midi in notes:
+        if abs(midi - round(midi)) < BETWEEN_SEMITONES:
+            sung[round(midi) % 12] += end - start
+    out: list[tuple[float, float, float]] = []
+    for start, end, midi in notes:
+        pitch = round(midi)
+        # Una nota entre dos semitonos se redondea casi al azar: se queda con el vecino que más se canta en el tramo.
+        if abs(midi - pitch) >= BETWEEN_SEMITONES:
+            neighbour = pitch + 1 if midi > pitch else pitch - 1
+            if sung[neighbour % 12] > sung[pitch % 12]:
+                pitch = neighbour
+        if out and out[-1][2] == pitch and start - out[-1][1] <= JOIN_GAP_S:
+            out[-1] = (out[-1][0], end, float(pitch))  # la misma nota, cortada por una consonante
+        else:
+            out.append((start, end, float(pitch)))
+    return [n for n in out if n[1] - n[0] >= MIN_NOTE_S]
 
 
 def notes_from_video(video_id: str, cache_dir: Path, start_s: float, end_s: float) -> list[tuple[float, float, float]]:

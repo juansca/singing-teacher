@@ -97,3 +97,20 @@ def test_la_descarga_del_video_se_reintenta_y_queda_guardada(tmp_path, monkeypat
     monkeypatch.setattr(FakeYDL, "download", always_403)
     with pytest.raises(extract.ReferenceError, match="No pude bajar"):
         extract.notes_from_video("zzzzzzzzzzz", tmp_path, 1.0, 2.0)
+
+
+def test_tidy_notes_une_pedazos_y_decide_las_notas_dudosas():
+    from vocalcoach.melody.extract import tidy_notes
+
+    measured = [
+        (0.0, 0.5, 57.0), (0.6, 1.0, 57.2),  # La cortado por una consonante -> una sola nota
+        (1.1, 1.5, 59.1), (1.6, 2.0, 64.0),
+        (3.6, 4.2, 51.4),  # entre Re# y Mi: Mi se canta en el tramo y Re# no -> Mi
+        (4.3, 4.34, 45.0),  # chasquido de 40 ms
+        (4.5, 5.0, 53.1),  # Fa bien afinado: se conserva
+        (5.2, 5.6, 60.6),  # entre Do y Do#, pero ninguno se canta más que el otro: queda el redondeo
+        (6.0, 6.5, 57.0),  # el mismo La después de un silencio largo: nota aparte
+    ]
+    tidy = [(round(s, 1), round(e, 1), m) for s, e, m in tidy_notes(measured)]
+    assert tidy == [(0.0, 1.0, 57.0), (1.1, 1.5, 59.0), (1.6, 2.0, 64.0), (3.6, 4.2, 52.0), (4.5, 5.0, 53.0), (5.2, 5.6, 61.0), (6.0, 6.5, 57.0)]
+    assert tidy_notes([]) == []
